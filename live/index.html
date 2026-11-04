@@ -112,6 +112,7 @@
     <div class="version-toggle" id="version-toggle" style="display:none;">
       <span class="version-toggle-label">Testing mode — answer source:</span>
       <button type="button" class="version-btn" data-version="local">Local matcher</button>
+      <button type="button" class="version-btn" data-version="server">Server matcher</button>
       <button type="button" class="version-btn" data-version="a">Version A (retrieval)</button>
       <button type="button" class="version-btn" data-version="b">Version B (composed)</button>
     </div>
@@ -217,6 +218,10 @@
 <!-- ===================== Dev badge (test mode only) ===================== -->
 <div id="dev-badge" style="display:none;"></div>
 
+<!-- The content pack must load before matcher.js. It is generated from
+     packs/synthetic.json (node tools/build-pack-js.js) and is the only pack
+     that ever ships to a browser. -->
+<script src="packs/synthetic.pack.js"></script>
 <script src="matcher.js"></script>
 <script src="app.js"></script>
 </body>

@@ -372,9 +372,9 @@ function usePresetTestMode() {
 // as they did.
 function getActiveVersion() {
   const stored = sessionStorage.getItem("mediationRoomVersion");
-  if (stored === "local" || stored === "a" || stored === "b") return stored;
+  if (stored === "local" || stored === "server" || stored === "a" || stored === "b") return stored;
   const urlValue = new URLSearchParams(window.location.search).get("preset");
-  if (urlValue === "b" || urlValue === "local") return urlValue;
+  if (urlValue === "b" || urlValue === "local" || urlValue === "server") return urlValue;
   return "a";
 }
 
@@ -429,6 +429,9 @@ function renderDevBadge() {
   const lines = [];
   if (version === "local") {
     lines.push("engine: local matcher");
+  } else if (version === "server") {
+    lines.push("engine: server matcher");
+    lines.push("no model involved (deterministic)");
   } else {
     lines.push(`engine: version ${version}`);
     lines.push(`preset: ${VERSION_PRESET_SLUGS[version] || "unknown"}`);
@@ -485,7 +488,28 @@ async function askQuestion(text) {
 
   const version = usePresetTestMode() ? getActiveVersion() : "local";
 
-  if (version === "a" || version === "b") {
+  if (version === "server") {
+    // Deterministic matcher run on the server (api/ask.js). The server's
+    // result has exactly the shape the local matcher returns, so it goes
+    // straight to the renderer; no adapter needed. No model is involved.
+    try {
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: text }),
+      });
+      if (!res.ok) throw new Error(`server matcher responded ${res.status}`);
+      addBotResponse(await res.json());
+    } catch (e) {
+      // Falling back to the local matcher is only safe while the server is
+      // serving the SAME synthetic pack. Once the server serves a real pack,
+      // answering from local synthetic content when the server is down would
+      // mislead the visitor about what they are reading — at that point this
+      // must fail closed with an "unavailable" message instead.
+      console.error("server matcher failed, falling back to local matcher:", e);
+      addBotResponse(respondTo(text));
+    }
+  } else if (version === "a" || version === "b") {
     const endpoint = version === "b" ? "/api/mediate-v2" : "/api/mediate";
     try {
       const res = await fetch(endpoint, {

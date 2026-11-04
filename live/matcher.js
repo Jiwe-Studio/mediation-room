@@ -1,10 +1,17 @@
 /**
- * matcher.js — content bank + pure retrieval/refusal logic for The Mediation Room.
+ * matcher.js — retrieval/refusal engine and policy for The Mediation Room.
  *
  * No DOM dependencies in this file on purpose: it's loaded both by the
  * browser (via <script src="matcher.js">, as plain globals) and by
  * test-matcher.js under Node, so the matching behaviour can be verified
  * without spinning up a browser.
+ *
+ * Content (the opening voice passage, the answer bank, the process answers,
+ * the greeting) is NOT in this file — it lives in a content pack, see
+ * packs/README.md. What stays here is policy and mechanism: the mediation
+ * labels, the refusal rules, the hard-rules list, and createEngine(pack),
+ * which builds a matcher over any valid pack. The module-level exports
+ * (respondTo, QA_BANK, ...) are an engine over the public synthetic pack.
  *
  * Design intent (see docs/interaction-flow.md):
  *   1. Refusal triggers are checked FIRST and are pattern/keyword based,
@@ -71,177 +78,6 @@ const LABELS = {
       "This question is meant to help you reflect on what AI can preserve, what it can distort, and what should remain protected.",
   },
 };
-
-// ---------------------------------------------------------------------------
-// The mediated synthetic testimony voice — shown as the room's opening
-// passage. Includes a "rough draft" alternate for the See the Mediation
-// toggle (Task 3): shorter, less imagistic, more repetitive — a plausible
-// earlier editorial pass over the same protected content.
-// ---------------------------------------------------------------------------
-const VOICE_INTRO = {
-  id: "voice-intro",
-  label: LABELS.SYNTHETIC,
-  polished: `I cannot give you my name. I cannot tell you the village or the family lines, because those details would point back to people who are still living with the consequences of this history.
-
-What I can tell you is that silence was part of daily life. People knew where the lines were, even when no one spoke them out loud. A person could be welcomed in one place and quietly refused in another. Some doors were closed politely. Some were closed before you even reached them.
-
-It was not always violence in the open. Sometimes it was the way people looked away. Sometimes it was the marriage that could not happen, the land conversation you were not invited into, the work expected but not respected, the history everyone knew but no one wanted named.
-
-To speak about it was difficult. To stay silent was also difficult. Silence protected people, but it also protected the system. That is why this story has to be told carefully. If too much is revealed, people may be harmed. If too little is said, the experience becomes too smooth, too clean, too easy for others to ignore.
-
-This is why mediation matters. I am not one person. I am not the original testimony. I am a protected way of holding fragments of experience so that something can be understood without exposing those who carried it.`,
-  rough: `I can't tell you the name. Can't tell you the village. Those things point to people. People still living with this.
-
-Silence was just... normal. Every day. You knew where the lines were. Nobody said them out loud but you knew.
-
-Welcomed here. Not there. Doors closed. Sometimes polite. Sometimes before you even asked.
-
-Not always shouting. Sometimes just — looking away. A marriage that didn't happen. A meeting about land you weren't in. Work you did but nobody respected. Everybody knew. Nobody said it.
-
-Hard to talk about it. Hard to stay quiet too. Silence kept people safe. It also kept the system safe. That's the problem.
-
-I'm not one person. This isn't the real testimony. It's pieces, held carefully, so something can be understood without anyone getting hurt.`,
-};
-
-// ---------------------------------------------------------------------------
-// Approved Q&A bank (Step 3.4), each with a question form used for matching,
-// the approved answer, its label, and — for two of them — a rough alternate.
-// ---------------------------------------------------------------------------
-const QA_BANK = [
-  {
-    id: "q1",
-    question: "What is missing from the public archive summary?",
-    answer:
-      "The public summary explains the issue, but it does not show how it felt to live inside it. It leaves out the quiet parts: the hesitation before speaking, the fear of being recognised, the small exclusions repeated over time, and the way silence can become part of survival.",
-    label: LABELS.INTERPRETATION,
-  },
-  {
-    id: "q2",
-    question: "What did social stigma look like in daily life?",
-    answer:
-      "It could appear in ordinary moments: who was invited into a conversation, who could marry whom, who was trusted with land or responsibility, who was expected to work but not fully respected, and who had to be careful about what they said in public. Not every harm was visible. Some of it lived in tone, avoidance, jokes, family warnings, or silence.",
-    label: LABELS.PATTERN,
-    rough:
-      "Little things, mostly. Who got invited to talk. Who could marry who. Who got trusted with land. Who worked hard but wasn't respected for it. Who had to watch what they said. Not always loud. Sometimes a joke. A warning from family. Just — silence.",
-  },
-  {
-    id: "q3",
-    question: "Why was it difficult to speak openly about inherited status?",
-    answer:
-      "Speaking openly could expose a person, a family, or a community. It could reopen stigma or create new harm. But silence also carried a cost. It made the experience harder to document, harder to challenge, and easier for others to deny. This is one of the central tensions of testimony mediation.",
-    label: LABELS.CONTEXT,
-  },
-  {
-    id: "q4",
-    question: "Why can't you tell me names or exact places?",
-    answer:
-      "Because names can identify living people or families connected to sensitive histories. In this prototype, identity protection is more important than giving you every detail. The goal is to preserve meaning without exposing the person behind the testimony.",
-    label: LABELS.WITHHELD,
-  },
-  {
-    id: "q5",
-    question: "Are you one real person?",
-    answer:
-      "No. I am not one real person. I am a mediated, synthetic demo voice created to explore how testimony-derived knowledge might be shared responsibly. I should not be treated as a direct witness or as a replacement for real testimony.",
-    label: LABELS.SYNTHETIC,
-  },
-  {
-    id: "q6",
-    question: "Is this exactly what someone said?",
-    answer:
-      "No. This is not a direct quote. It is a synthetic demonstration shaped to represent the kind of ethical questions that arise when testimony is anonymised, translated, summarised, and mediated through AI. Direct testimony should only be used when it has been reviewed, approved, and protected.",
-    label: LABELS.INTERPRETATION,
-  },
-  {
-    id: "q7",
-    question: "What might be lost through translation or anonymisation?",
-    answer:
-      "Anonymisation protects people, but it can also remove context. A name, a place, a family relationship, or a local phrase may carry meaning. When those details are removed, the testimony may become safer, but also less specific. The challenge is to protect identity without flattening the experience.",
-    label: LABELS.CONTEXT,
-    rough:
-      "You take out the name, the place, the family — people are safer. But you lose something too. A word might mean more than it looks like. Remove it and the story gets safer and flatter at the same time. That's the trade. There isn't a clean way around it.",
-  },
-  {
-    id: "q8",
-    question: "What should AI refuse to answer?",
-    answer:
-      "AI may help organise, present, and explain testimony-derived knowledge, especially when direct exposure would be unsafe. But AI can also over-simplify, invent coherence, or make uncertainty look certain. That is why this prototype shows mediation labels and refusal boundaries.",
-    label: LABELS.PROCESS,
-  },
-  {
-    id: "q9",
-    question: "How can silence protect people and also protect harm?",
-    answer:
-      "Speaking openly could expose a person, a family, or a community. But silence also carried a cost. It made the experience harder to document, harder to challenge, and easier for others to deny.",
-    label: LABELS.CONTEXT,
-  },
-  {
-    id: "q10",
-    question: "What should I reflect on after this encounter?",
-    answer:
-      "You should not leave thinking that AI gave you the full truth. You should leave asking better questions: What was protected? What was lost? What was interpreted? What was withheld? And who should decide how sensitive testimony becomes public?",
-    label: LABELS.REFLECTION,
-  },
-];
-
-// ---------------------------------------------------------------------------
-// Process/mediation answers (Step 3.6)
-// ---------------------------------------------------------------------------
-const PROCESS_BANK = [
-  {
-    id: "p1",
-    question: "What are you?",
-    answer:
-      "I am a synthetic AI persona — a constructed, disclosed voice for holding and presenting protected fragments of testimony. In this prototype, I use synthetic demo content to help users explore how testimony can be protected, interpreted, and presented through AI. I am not a real person, not a witness, and not a full historical authority.",
-    label: LABELS.PROCESS,
-  },
-  {
-    id: "p2",
-    question: "Why are some details missing?",
-    answer:
-      "Some details are missing because they could identify people, families, or communities. Removing them protects people, but it can also reduce specificity. This experience asks you to notice that tension rather than hide it.",
-    label: LABELS.PROCESS,
-  },
-  {
-    id: "p3",
-    question: "Why use AI at all?",
-    answer:
-      "AI can help create an interactive space where users ask questions, compare what is known and unknown, and see mediation boundaries. But AI must be constrained. Without boundaries, it could invent details, flatten lived experience, or make sensitive histories seem simple.",
-    label: LABELS.PROCESS,
-  },
-  {
-    id: "p4",
-    question: "What does synthetic mean here?",
-    answer:
-      "Synthetic means the demo content was created for testing the experience and does not reproduce a real person's testimony. It allows the project team to test the method without exposing real testimony or sensitive material.",
-    label: LABELS.PROCESS,
-  },
-  {
-    id: "p5",
-    question: "What is mediation?",
-    answer:
-      "Mediation is the process by which lived experience becomes something another person can encounter. It can include memory, narration, interviewing, translation, anonymisation, summarisation, historical interpretation, AI retrieval, prompting, and interface design. Each layer can protect meaning, but each layer can also change it.",
-    label: LABELS.PROCESS,
-  },
-];
-
-// ---------------------------------------------------------------------------
-// Greeting bank — small, fixed, reviewed responses for pure conversational
-// openers (not testimony content, so retrieval/matching doesn't apply —
-// these are recognised by direct trigger phrase, same mechanism as refusal
-// triggers, not composed live). Keeps the persona from greeting a "hello"
-// with "Unknown from Available Material" while still never letting the AI
-// freely generate anything unreviewed.
-// ---------------------------------------------------------------------------
-const GREETING_BANK = [
-  {
-    id: "g1",
-    question: "Hello / Hi / Hey",
-    answer:
-      "Hello. I'm the synthetic AI persona for this room — a constructed, disclosed voice for holding and presenting protected fragments of testimony, not a survivor and not a witness. You can ask a question, or use one of the starter questions to see how this works.",
-    label: LABELS.PROCESS,
-  },
-];
 
 const GREETING_TRIGGERS = [
   "hello", "hi", "hey", "hiya", "greetings", "good morning", "good afternoon",
@@ -514,15 +350,6 @@ function tokenize(text) {
     .map((w) => NORMALIZE_MAP[w] || w);
 }
 
-function buildCorpus() {
-  const entries = [];
-  QA_BANK.forEach((e) => entries.push({ id: e.id, source: "qa", text: e.question }));
-  PROCESS_BANK.forEach((e) => entries.push({ id: e.id, source: "process", text: e.question }));
-  return entries;
-}
-
-const CORPUS = buildCorpus();
-
 function buildIdf(corpus) {
   const df = {};
   const docsTokens = corpus.map((c) => new Set(tokenize(c.text)));
@@ -538,8 +365,6 @@ function buildIdf(corpus) {
   });
   return idf;
 }
-
-const IDF = buildIdf(CORPUS);
 
 function tfidfVector(tokens, idf) {
   const tf = {};
@@ -569,11 +394,6 @@ function cosineSim(vecA, vecB) {
   return dot / (Math.sqrt(magA) * Math.sqrt(magB));
 }
 
-const CORPUS_VECTORS = CORPUS.map((c) => {
-  const tokens = tokenize(c.text);
-  return { ...c, tokens, vec: tfidfVector(tokens, IDF) };
-});
-
 const CONFIDENCE_THRESHOLD = 0.28;
 
 function checkRefusalTriggers(rawInput) {
@@ -593,89 +413,275 @@ function sharedTokenCount(tokensA, tokensB) {
   return tokensA.filter((t) => setB.has(t)).length;
 }
 
-function findBestMatches(rawInput, topK = 3) {
-  const queryTokens = tokenize(rawInput);
-  const vec = tfidfVector(queryTokens, IDF);
-  const scored = CORPUS_VECTORS.map((c) => ({
-    id: c.id,
-    source: c.source,
-    text: c.text,
-    score: cosineSim(vec, c.vec),
-    overlap: sharedTokenCount(queryTokens, c.tokens),
-  }));
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, topK);
+// ---------------------------------------------------------------------------
+// Content packs
+//
+// Everything that is *content* — the opening voice passage, the answer bank,
+// the process/persona answers and the greeting — lives in a pack (plain
+// data, see packs/README.md), not in this file. What stays here is policy
+// and mechanism: the mediation labels, the refusal rules, the hard-rules
+// list, and the matching engine.
+//
+// createEngine(pack) builds a complete matcher over any valid pack, so the
+// same code can serve the public synthetic pack in the browser and a
+// private pack on a server without the two ever being mixed. It fails
+// closed: an invalid pack throws instead of half-loading.
+// ---------------------------------------------------------------------------
+const PACK_SCHEMA = 1;
+const PACK_ORIGINS = ["synthetic", "real-anonymised"];
+const LABELS_BY_ID = Object.fromEntries(Object.values(LABELS).map((l) => [l.id, l]));
+
+/**
+ * Checks a pack and returns { errors, warnings }. Never echoes entry text —
+ * only ids and field names — so it is safe to run in CI logs against a
+ * pack whose contents must not leak.
+ */
+function validatePack(pack) {
+  const errors = [];
+  const warnings = [];
+
+  if (!pack || typeof pack !== "object" || Array.isArray(pack)) {
+    return { errors: ["pack must be an object"], warnings };
+  }
+  if (pack.schema !== PACK_SCHEMA) errors.push(`schema must be ${PACK_SCHEMA}`);
+  if (typeof pack.id !== "string" || !pack.id.trim()) errors.push("id must be a non-empty string");
+  if (!PACK_ORIGINS.includes(pack.origin)) {
+    errors.push(`origin must be one of: ${PACK_ORIGINS.join(", ")}`);
+  }
+
+  // A real-origin item must never present itself as synthetic: that would
+  // misstate to a visitor what they are reading. Mentioning the word is
+  // only a warning (a process answer may legitimately discuss it).
+  const checkTruthful = (where, item, label) => {
+    const eff = item.origin || pack.origin;
+    if (eff !== "real-anonymised") return;
+    if (label === "synthetic") errors.push(`${where}: labelled "synthetic" but its origin is real-anonymised`);
+    const texts = [item.question, item.answer, item.polished, item.rough];
+    if (texts.some((t) => typeof t === "string" && /\bsynthetic\b/i.test(t))) {
+      warnings.push(`${where}: real-anonymised content mentions "synthetic" — check the wording is still true`);
+    }
+  };
+
+  const vi = pack.voice_intro;
+  if (!vi || typeof vi.polished !== "string" || !vi.polished.trim()) {
+    errors.push("voice_intro.polished must be a non-empty string");
+  } else {
+    if (!LABELS_BY_ID[vi.label]) errors.push(`voice_intro.label "${vi.label}" is not a known label id`);
+    if (vi.rough !== undefined && (typeof vi.rough !== "string" || !vi.rough.trim())) {
+      errors.push("voice_intro.rough, if present, must be a non-empty string");
+    }
+    if (vi.origin !== undefined && !PACK_ORIGINS.includes(vi.origin)) {
+      errors.push(`voice_intro.origin must be one of: ${PACK_ORIGINS.join(", ")}`);
+    }
+    checkTruthful("voice_intro", vi, vi.label);
+  }
+
+  const seen = new Set();
+  const checkBank = (name, bank) => {
+    if (!Array.isArray(bank) || bank.length === 0) {
+      errors.push(`${name} must be a non-empty array`);
+      return;
+    }
+    bank.forEach((e, i) => {
+      const where = `${name}[${i}]${e && typeof e.id === "string" ? ` (${e.id})` : ""}`;
+      if (!e || typeof e !== "object") {
+        errors.push(`${where}: must be an object`);
+        return;
+      }
+      if (typeof e.id !== "string" || !e.id.trim()) {
+        errors.push(`${where}: id must be a non-empty string`);
+      } else {
+        if (seen.has(e.id)) errors.push(`${where}: duplicate id "${e.id}"`);
+        seen.add(e.id);
+      }
+      if (typeof e.question !== "string" || !e.question.trim()) errors.push(`${where}: question must be a non-empty string`);
+      if (typeof e.answer !== "string" || !e.answer.trim()) errors.push(`${where}: answer must be a non-empty string`);
+      if (!LABELS_BY_ID[e.label]) errors.push(`${where}: label "${e.label}" is not a known label id`);
+      if (e.rough !== undefined && (typeof e.rough !== "string" || !e.rough.trim())) {
+        errors.push(`${where}: rough, if present, must be a non-empty string`);
+      }
+      if (e.origin !== undefined && !PACK_ORIGINS.includes(e.origin)) {
+        errors.push(`${where}: origin must be one of: ${PACK_ORIGINS.join(", ")}`);
+      }
+      checkTruthful(where, e, e.label);
+    });
+  };
+  checkBank("qa", pack.qa);
+  checkBank("process", pack.process);
+  checkBank("greetings", pack.greetings);
+
+  // The engine routes identity questions straight to process entry "p1"
+  // (see checkSelfIdentityTrigger) rather than by similarity, so it must exist.
+  if (Array.isArray(pack.process) && !pack.process.some((e) => e && e.id === "p1")) {
+    errors.push('process must contain an entry with id "p1" (identity questions are routed to it)');
+  }
+
+  return { errors, warnings };
 }
 
-function lookupEntry(id, source) {
-  if (source === "qa") return QA_BANK.find((e) => e.id === id);
-  if (source === "process") return PROCESS_BANK.find((e) => e.id === id);
-  return null;
+// Turns a pack entry into the entry shape the rest of the app expects
+// (label as a label object, origin always present). Key order is kept the
+// same as the old in-file banks so serialised results are unchanged.
+function hydrateEntry(e, packOrigin) {
+  const out = { id: e.id, question: e.question, answer: e.answer, label: LABELS_BY_ID[e.label] };
+  if (e.rough) out.rough = e.rough;
+  out.origin = e.origin || packOrigin;
+  return out;
 }
 
 /**
- * Main entry point. Returns a structured result describing what the
- * interface should render:
- *   { type: "refusal", rule, answer, rationale }
- *   { type: "match", entry, score }
- *   { type: "unknown", label, suggestions: [{id, text}, ...] }
+ * Builds a complete matcher over one pack. Returns the pack's banks and the
+ * three pack-dependent functions (lookupEntry, findBestMatches, respondTo).
+ * Each engine owns its own index, so two engines never share state.
  */
-function respondTo(rawInput) {
-  if (!rawInput || !rawInput.trim()) {
-    return { type: "unknown", label: LABELS.UNKNOWN, suggestions: [] };
+function createEngine(pack) {
+  const { errors } = validatePack(pack);
+  if (errors.length > 0) {
+    throw new Error(`invalid content pack: ${errors.join("; ")}`);
   }
 
-  const refusal = checkRefusalTriggers(rawInput);
-  if (refusal) {
-    return {
-      type: "refusal",
-      rule: refusal.rule,
-      answer: refusal.answer,
-      id: refusal.id,
-      rationale: refusal.rationale,
-    };
+  const origin = pack.origin;
+  const qaBank = pack.qa.map((e) => hydrateEntry(e, origin));
+  const processBank = pack.process.map((e) => hydrateEntry(e, origin));
+  // Greetings are small, fixed, reviewed responses for pure conversational
+  // openers. They aren't testimony, so retrieval doesn't apply — they are
+  // recognised by trigger phrase (isBareGreeting), the same mechanism as the
+  // refusal triggers, never composed live.
+  const greetingBank = pack.greetings.map((e) => hydrateEntry(e, origin));
+  const voiceIntro = {
+    id: "voice-intro",
+    label: LABELS_BY_ID[pack.voice_intro.label],
+    polished: pack.voice_intro.polished,
+    rough: pack.voice_intro.rough,
+    origin: pack.voice_intro.origin || origin,
+  };
+
+  const corpus = [];
+  qaBank.forEach((e) => corpus.push({ id: e.id, source: "qa", text: e.question }));
+  processBank.forEach((e) => corpus.push({ id: e.id, source: "process", text: e.question }));
+  const idf = buildIdf(corpus);
+  const corpusVectors = corpus.map((c) => {
+    const tokens = tokenize(c.text);
+    return { ...c, tokens, vec: tfidfVector(tokens, idf) };
+  });
+
+  function lookupEntry(id, source) {
+    if (source === "qa") return qaBank.find((e) => e.id === id);
+    if (source === "process") return processBank.find((e) => e.id === id);
+    return null;
   }
 
-  if (checkSelfIdentityTrigger(rawInput)) {
-    const p1 = lookupEntry("p1", "process");
-    return { type: "match", entry: p1, score: 1 };
+  function findBestMatches(rawInput, topK = 3) {
+    const queryTokens = tokenize(rawInput);
+    const vec = tfidfVector(queryTokens, idf);
+    const scored = corpusVectors.map((c) => ({
+      id: c.id,
+      source: c.source,
+      text: c.text,
+      score: cosineSim(vec, c.vec),
+      overlap: sharedTokenCount(queryTokens, c.tokens),
+    }));
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, topK);
   }
 
-  if (isBareGreeting(rawInput)) {
-    return { type: "match", entry: GREETING_BANK[0], score: 1 };
+  /**
+   * Main entry point. Returns a structured result describing what the
+   * interface should render:
+   *   { type: "refusal", rule, answer, rationale }
+   *   { type: "match", entry, score }
+   *   { type: "unknown", label, suggestions: [{id, text}, ...] }
+   */
+  function respondTo(rawInput) {
+    if (!rawInput || !rawInput.trim()) {
+      return { type: "unknown", label: LABELS.UNKNOWN, suggestions: [] };
+    }
+
+    const refusal = checkRefusalTriggers(rawInput);
+    if (refusal) {
+      return {
+        type: "refusal",
+        rule: refusal.rule,
+        answer: refusal.answer,
+        id: refusal.id,
+        rationale: refusal.rationale,
+      };
+    }
+
+    if (checkSelfIdentityTrigger(rawInput)) {
+      const p1 = lookupEntry("p1", "process");
+      return { type: "match", entry: p1, score: 1 };
+    }
+
+    if (isBareGreeting(rawInput)) {
+      return { type: "match", entry: greetingBank[0], score: 1 };
+    }
+
+    const matches = findBestMatches(rawInput, 3);
+    const top = matches[0];
+
+    // A match needs either two or more genuinely shared words, or one very
+    // strong (high-confidence) shared word — a single weak/common word
+    // clearing the score threshold on its own isn't enough (see
+    // test-matcher.js for the false-positive this guards against).
+    const isConfidentMatch =
+      top && (top.overlap >= 2 || top.score >= 0.55) && top.score >= CONFIDENCE_THRESHOLD;
+
+    if (isConfidentMatch) {
+      const entry = lookupEntry(top.id, top.source);
+      return { type: "match", entry, score: top.score };
+    }
+
+    const suggestions = matches
+      .filter((m) => m.score > 0)
+      .map((m) => ({ id: m.id, text: lookupEntry(m.id, m.source).question }));
+
+    const fallbackSuggestions =
+      suggestions.length > 0
+        ? suggestions
+        : qaBank.slice(0, 3).map((e) => ({ id: e.id, text: e.question }));
+
+    return { type: "unknown", label: LABELS.UNKNOWN, suggestions: fallbackSuggestions };
   }
 
-  const matches = findBestMatches(rawInput, 3);
-  const top = matches[0];
-
-  // A match needs either two or more genuinely shared words, or one very
-  // strong (high-confidence) shared word — a single weak/common word
-  // clearing the score threshold on its own isn't enough (see
-  // test-matcher.js for the false-positive this guards against).
-  const isConfidentMatch =
-    top && (top.overlap >= 2 || top.score >= 0.55) && top.score >= CONFIDENCE_THRESHOLD;
-
-  if (isConfidentMatch) {
-    const entry = lookupEntry(top.id, top.source);
-    return { type: "match", entry, score: top.score };
-  }
-
-  const suggestions = matches
-    .filter((m) => m.score > 0)
-    .map((m) => ({ id: m.id, text: lookupEntry(m.id, m.source).question }));
-
-  const fallbackSuggestions =
-    suggestions.length > 0
-      ? suggestions
-      : QA_BANK.slice(0, 3).map((e) => ({ id: e.id, text: e.question }));
-
-  return { type: "unknown", label: LABELS.UNKNOWN, suggestions: fallbackSuggestions };
+  return {
+    pack,
+    id: pack.id,
+    origin,
+    VOICE_INTRO: voiceIntro,
+    QA_BANK: qaBank,
+    PROCESS_BANK: processBank,
+    GREETING_BANK: greetingBank,
+    lookupEntry,
+    findBestMatches,
+    respondTo,
+  };
 }
+
+// ---------------------------------------------------------------------------
+// Default engine — over the public synthetic pack. The module-level names
+// below (QA_BANK, respondTo, ...) are kept exactly as they were when the
+// content lived in this file, so the browser globals app.js reads, the test
+// suites and the OpenRouter prompt generators all keep working unchanged.
+// Only the synthetic pack is ever loaded here; a real pack is built with
+// createEngine() on a server and never reaches the browser.
+// ---------------------------------------------------------------------------
+function loadDefaultPack() {
+  if (typeof SYNTHETIC_PACK !== "undefined") return SYNTHETIC_PACK; // browser: packs/synthetic.pack.js
+  if (typeof require === "function") return require("./packs/synthetic.json"); // Node
+  throw new Error("matcher.js: no content pack found — in the browser, load packs/synthetic.pack.js before matcher.js");
+}
+
+const DEFAULT_PACK = loadDefaultPack();
+const defaultEngine = createEngine(DEFAULT_PACK);
+const { VOICE_INTRO, QA_BANK, PROCESS_BANK, GREETING_BANK, lookupEntry, findBestMatches, respondTo } =
+  defaultEngine;
 
 // Node/browser export guard
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     LABELS,
+    LABELS_BY_ID,
     VOICE_INTRO,
     QA_BANK,
     PROCESS_BANK,
@@ -692,5 +698,10 @@ if (typeof module !== "undefined" && module.exports) {
     lookupEntry,
     splitSentences,
     CONFIDENCE_THRESHOLD,
+    PACK_SCHEMA,
+    PACK_ORIGINS,
+    DEFAULT_PACK,
+    createEngine,
+    validatePack,
   };
 }
