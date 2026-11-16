@@ -1,0 +1,8 @@
+# Never commit real data or credentials.
+.env
+.env.*
+*.private.json
+*.private.*
+node_modules/
+.vercel/
+.DS_Store

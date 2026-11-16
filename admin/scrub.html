@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- The page may not open any network connection, submit any form or load anything
+     from elsewhere. Pasted text therefore cannot leave this tab, even by mistake. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Scrub assistant</title>
+<style>
+  :root { --paper:#f4efe6; --paper-dark:#e8e0d0; --ink:#2b2620; --ink-soft:#55503f; --accent:#7a3b2e;
+          --line:#cfc4ac; --replace:#d9eadb; --pending:#f6e3a9; --danger:#b3382c; --ok:#3d7a4a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); line-height:1.5;
+         font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { margin:0 0 .3rem; font-size:1.7rem; }
+  h2 { font-size:1.1rem; margin:0 0 .5rem; }
+  .banner { background:var(--paper-dark); border-left:4px solid var(--accent); padding:.8rem 1rem; margin:1rem 0 1.5rem; font-size:.95rem; }
+  .banner p { margin:.2rem 0; }
+  section { margin: 0 0 1.6rem; }
+  textarea, input[type=text] { width:100%; font:inherit; font-size:.95rem; padding:.6rem .7rem; border:1px solid var(--line); border-radius:4px; background:#fffdf8; color:var(--ink); }
+  textarea { min-height:150px; resize:vertical; }
+  #standard-json { min-height:180px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8rem; }
+  button { font:inherit; font-size:.9rem; cursor:pointer; border-radius:4px; padding:.4rem .9rem; border:1px solid var(--accent); background:none; color:var(--accent); }
+  button.primary { background:var(--accent); color:var(--paper); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:.6rem 0; }
+  .muted { color:var(--ink-soft); font-size:.88rem; }
+  details { background:#fffdf8; border:1px solid var(--line); border-radius:6px; padding:.6rem .9rem; }
+  summary { cursor:pointer; font-weight:600; }
+  #annotated { white-space:pre-wrap; background:#fffdf8; border:1px solid var(--line); border-radius:6px; padding:1rem; font-size:1rem; }
+  .flag { cursor:pointer; border-radius:3px; padding:0 2px; border-bottom:2px solid transparent; }
+  .flag.s-replace { background:var(--replace); text-decoration:line-through; text-decoration-color:var(--ok); border-bottom-color:var(--ok); }
+  .flag.s-pending { background:var(--pending); border-bottom-color:#b8860b; }
+  .flag.s-keep { background:transparent; outline:1px dashed var(--ink-soft); }
+  .flags { display:grid; gap:.4rem; margin-top:.8rem; }
+  .frow { display:grid; grid-template-columns: 8.5rem minmax(7rem,1fr) minmax(8rem,1fr) auto; gap:.5rem; align-items:center;
+          background:#fffdf8; border:1px solid var(--line); border-radius:4px; padding:.35rem .5rem; }
+  .badge { font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); }
+  .badge.hard { color:var(--danger); font-weight:700; }
+  .orig { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.85rem; word-break:break-word; }
+  .frow .btns { display:flex; gap:.3rem; }
+  .frow .btns button { padding:.2rem .55rem; font-size:.8rem; }
+  .frow .btns button.on { background:var(--accent); color:var(--paper); }
+  #summary { font-weight:600; }
+  #output { min-height:140px; }
+  ul.checks { list-style:none; padding:0; margin:.4rem 0; }
+  ul.checks li { margin:.35rem 0; }
+  .warn { color:var(--danger); }
+  .okmsg { color:var(--ok); }
+  .why { margin:.3rem 0 0; padding-left:1.1rem; color:var(--ink-soft); font-size:.88rem; }
+  @media (max-width: 720px) { .frow { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Scrub assistant</h1>
+  <div class="banner">
+    <p><strong>This page runs entirely in this browser tab.</strong> Nothing you paste is uploaded, saved or logged — the page is not allowed to open a network connection at all.</p>
+    <p><strong>It cannot make testimony anonymous on its own.</strong> It finds things for you to decide on. Every excerpt must be read and approved by a person before it goes anywhere. Use <em>Clear everything</em> when you are done.</p>
+  </div>
+
+  <section>
+    <details id="standard-panel">
+      <summary>Standard — the names, places and rules the scan uses</summary>
+      <p class="muted" id="standard-label">Using: the synthetic sample standard (every name in it is invented). Paste your own below, or load a file from your computer — it stays in this tab.</p>
+      <textarea id="standard-json" spellcheck="false" aria-label="Standard (JSON)"></textarea>
+      <div class="row">
+        <button id="apply-standard">Use this standard</button>
+        <label class="muted">or load a file: <input type="file" id="standard-file" accept=".json,application/json" /></label>
+      </div>
+      <ul class="why" id="standard-msg"></ul>
+    </details>
+  </section>
+
+  <section>
+    <h2>1. Paste the text</h2>
+    <label for="raw" class="muted">Anonymised or not, treat it as sensitive.</label>
+    <textarea id="raw" spellcheck="false" placeholder="Paste an excerpt here…"></textarea>
+    <div class="row">
+      <button class="primary" id="scan">Scan</button>
+      <button id="sample">Load synthetic sample text</button>
+      <button id="clear">Clear everything</button>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <h2>2. Decide on each finding</h2>
+    <p class="muted">Click a highlight to change it, or use the buttons. Green and struck through = will be replaced. Amber = needs your decision. Dashed = you chose to keep it.</p>
+    <div id="annotated" aria-live="polite"></div>
+    <div id="flags" class="flags"></div>
+
+    <h2 style="margin-top:1.6rem">3. Check, then copy</h2>
+    <p id="summary"></p>
+    <textarea id="output" readonly aria-label="Scrubbed text"></textarea>
+    <p class="warn" id="residual" hidden></p>
+    <label id="override-row" hidden><input type="checkbox" id="override" /> I have kept these deliberately and they do not identify anyone.</label>
+
+    <h2 style="margin-top:1rem">Reviewer checklist</h2>
+    <p class="muted">The scan cannot judge these. Tick each one only after thinking it through for this excerpt.</p>
+    <ul class="checks" id="checks"></ul>
+
+    <div class="row">
+      <button class="primary" id="copy" disabled>Copy scrubbed text</button>
+      <span id="copy-msg" class="muted"></span>
+    </div>
+    <ul class="why" id="blockers"></ul>
+  </section>
+</main>
+<script src="lib/scrub.js"></script>
+<script src="lib/sample.js"></script>
+<script src="scrub-ui.js"></script>
+</body>
+</html>
