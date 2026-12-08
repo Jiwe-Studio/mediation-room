@@ -102,7 +102,7 @@
   {
     "id": "avatar-room-main-page",
     "tag": "version-2026-12-08-avatar-room",
-    "commit": "pending",
+    "commit": "61d0be2",
     "date": "2026-12-08",
     "title": "Avatar room as the main page (real testimony via private preset)",
     "summary": "The root page is now the avatar room: visitors speak to an avatar that answers only from anonymised, approved testimony held in a private OpenRouter preset. No testimony is in this repository. The earlier synthetic prototype moves to /synthetic.html; the one-page attrition viewer stays at /one-page/ on its synthetic sample.",
