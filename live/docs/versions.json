@@ -112,7 +112,7 @@
   {
     "id": "avatar-room-stage3-qa",
     "tag": "version-2026-12-08-stage3-qa",
-    "commit": "pending",
+    "commit": "0277961",
     "date": "2026-12-08",
     "title": "Question-and-answer panel, redacted stage 3 accounts, opening page rewrite",
     "summary": "The ask panel now says plainly that this is a question and an answer: choose a question, the avatar searches the approved testimony, read the answer and click its sources, with a 'You asked' box and an empty-state line. The mode toggle shows what each mode is (Exhibit, a 90-second visit; Classroom, a 15-minute session) and the avatar animation is about a third faster. The opening page is rewritten around speaking to an avatar and contrasts the four-sentence archive with the avatar. Stage 3 can show real translated accounts as documents with identifying details blacked out; the text lives only in the STAGE3_ACCOUNTS environment variable, never in the repository.",
