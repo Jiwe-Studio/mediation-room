@@ -14,5 +14,6 @@ module.exports = (req, res) => {
   let rec;
   try { rec = getRecord(); }
   catch (e) { console.error("record failed to load:", e.message); res.status(503).json({ error: "unavailable" }); return; }
-  res.status(200).json(answer(rec, question));
+  try { res.status(200).json(answer(rec, question)); }
+  catch (e) { console.error("answering failed:", e.message); res.status(503).json({ error: "unavailable" }); }
 };

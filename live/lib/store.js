@@ -151,7 +151,10 @@ function createMongoStore(uri, dbName) {
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
   let dbp = null;
   const db = async () => {
-    if (!dbp) dbp = client.connect().then(() => client.db(dbName || "mediation"));
+    if (!dbp) {
+      // A failed connect must not be cached: the next call has to try again.
+      dbp = client.connect().then(() => client.db(dbName || "mediation"), (e) => { dbp = null; throw e; });
+    }
     return dbp;
   };
   const col = async (name) => (await db()).collection(name);
@@ -220,7 +223,8 @@ function createMongoStore(uri, dbName) {
       return r.deletedCount;
     },
     async close() {
-      if (dbp) await client.close();
+      const p = dbp; dbp = null;
+      if (p) { try { await p; } catch (e) { /* never connected */ } await client.close(); }
     },
   };
 }

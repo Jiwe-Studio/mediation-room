@@ -85,6 +85,21 @@ async function contract(label, make) {
     assert.strictEqual(S.maskContacts(s), s);
   });
 
+  console.log("connection retry");
+  await t("a failed connect is not cached: the next call retries", async () => {
+    const { MongoClient } = require("mongodb");
+    const orig = MongoClient.prototype.connect; let calls = 0;
+    MongoClient.prototype.connect = function () { calls++; return calls === 1 ? Promise.reject(new Error("boom")) : Promise.resolve(this); };
+    try {
+      const ms = S.createMongoStore("mongodb://127.0.0.1:1/x", "d");
+      await assert.rejects(() => ms.getSettings(), /boom/);
+      const calledBefore = calls;
+      await ms.getSettings().catch(() => {}); // second call must attempt connect again (it may fail later on the query, not on a cached rejection)
+      assert.ok(calls > calledBefore, "connect was not retried");
+      await ms.close();
+    } finally { MongoClient.prototype.connect = orig; }
+  });
+
   // real cluster
   let uri = process.env.MONGODB_URI_TEST;
   if (!uri) {

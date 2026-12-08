@@ -16,6 +16,11 @@ t("dropped segment without a why rejected", () => { const r = JSON.parse(JSON.st
 t("note state without a note rejected", () => { const r = JSON.parse(JSON.stringify(rec)); delete r.segments.find((s) => s.id === "s3").note; assert.ok(E.validateRecord(r).some((e) => /needs a note/.test(e))); });
 t("unknown tag and bad end segment rejected", () => { const r = JSON.parse(JSON.stringify(rec)); r.segments[0].tags = ["nope"]; r.end.segment = "zz"; const e = E.validateRecord(r); assert.ok(e.some((x) => /unknown tag/.test(x)) && e.some((x) => /end.segment/.test(x))); });
 t("real-origin text mentioning synthetic rejected", () => { const r = JSON.parse(JSON.stringify(rec)); r.origin = "real-anonymised"; r.segments[0].text = "this is synthetic"; assert.ok(E.validateRecord(r).some((e) => /synthetic/.test(e))); });
+t("topics without keywords, end without triggers, missing chips are rejected", () => {
+  const r = JSON.parse(JSON.stringify(rec)); delete r.topics[0].keywords; delete r.end.triggers; delete r.chips;
+  const e = E.validateRecord(r).join(" | ");
+  assert.ok(/keywords/.test(e) && /end\.triggers/.test(e) && /chips/.test(e), e);
+});
 t("error messages never echo segment text", () => { const r = JSON.parse(JSON.stringify(rec)); r.origin = "real-anonymised"; r.segments[0].text = "SECRETWORD synthetic"; assert.ok(!E.validateRecord(r).join(" ").includes("SECRETWORD")); });
 
 console.log("answers");

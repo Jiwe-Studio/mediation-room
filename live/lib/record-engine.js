@@ -50,7 +50,23 @@ function validateRecord(rec) {
   });
   const topicIds = new Set((rec.topics || []).map((t) => t.id));
   (rec.segments || []).forEach((s) => (s.tags || []).forEach((t) => { if (!topicIds.has(t)) errors.push(`segment ${s.id}: unknown tag ${t}`); }));
-  if (rec.end && !ids.has(rec.end.segment)) errors.push("end.segment unknown");
+  const strs = (a) => Array.isArray(a) && a.length > 0 && a.every((x) => typeof x === "string" && x);
+  (rec.topics || []).forEach((t, i) => {
+    if (!t || typeof t.id !== "string" || !t.id) { errors.push(`topics[${i}]: id required`); return; }
+    if (typeof t.label !== "string" || !t.label) errors.push(`topic ${t.id}: label required`);
+    if (!t.pattern && !strs(t.keywords)) errors.push(`topic ${t.id}: keywords must be a non-empty list of strings`);
+  });
+  if (rec.topics !== undefined && !Array.isArray(rec.topics)) errors.push("topics must be a list");
+  if (rec.end !== undefined) {
+    if (!rec.end || typeof rec.end !== "object") errors.push("end must be an object");
+    else {
+      if (!ids.has(rec.end.segment)) errors.push("end.segment unknown");
+      if (!strs(rec.end.triggers)) errors.push("end.triggers must be a non-empty list of strings");
+      if (typeof rec.end.line !== "string" || !rec.end.line) errors.push("end.line required");
+    }
+  }
+  if (!Array.isArray(rec.chips)) errors.push("chips must be a list");
+  else rec.chips.forEach((c, i) => { if (!c || typeof c.verb !== "string" || typeof c.q !== "string" || !c.q) errors.push(`chips[${i}]: verb and q required`); });
   return errors;
 }
 
