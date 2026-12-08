@@ -22,13 +22,7 @@ const MAX_QUESTION_CHARS = 500;
 // instance; set a Vercel firewall rate-limit rule as the global backstop).
 const limiter = createLimiter({ limit: 10, windowMs: 60000 });
 
-// The excerpt ids the approved testimony actually has. The page says "15 approved excerpts", so the
-// default is T01..T15. Override with AVATAR_EXCERPT_IDS="T01,T02,..." if the preset uses other ids.
-function validExcerptIds(env = process.env) {
-  const raw = env.AVATAR_EXCERPT_IDS;
-  if (raw && raw.trim()) return new Set(raw.split(",").map((x) => x.trim()).filter(Boolean));
-  return new Set(Array.from({ length: 15 }, (_, i) => "T" + String(i + 1).padStart(2, "0")));
-}
+const { validExcerptIds } = require("../lib/excerpt-ids.js");
 const TIMEOUT_MS = 25000;
 const TYPES = new Set(["refusal", "match", "unknown"]);
 const LABEL_IDS = new Set([

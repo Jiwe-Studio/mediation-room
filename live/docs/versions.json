@@ -108,5 +108,15 @@
     "summary": "The root page is now the avatar room: visitors speak to an avatar that answers only from anonymised, approved testimony held in a private OpenRouter preset. No testimony is in this repository. The earlier synthetic prototype moves to /synthetic.html; the one-page attrition viewer stays at /one-page/ on its synthetic sample.",
     "llmConfig": "api/avatar.js calls @preset/mediation-room-voice-3 (override with AVATAR_PRESET_NAME). It fails closed: unreachable, timeout, refusal or malformed output gives 'unavailable', and model output that fails the checks is never echoed. New in this version: a quote must carry a real excerpt id (T01-T15 by default, override with AVATAR_EXCERPT_IDS), cites to unknown ids are dropped, and a claimed 'from the testimony' answer with an unknown id is refused; 10 requests a minute per address (per instance) before any OpenRouter call. Zero-data-retention is set on the preset/account, not in the request, and is unverified.",
     "ui": "The avatar page, with the five-stage strip, quoted excerpts collected as the avatar cites them, a held-silence plaque when the record does not cover a question, and a plain 'not able to answer right now' state when the service is unavailable or rate limited."
+  },
+  {
+    "id": "avatar-room-stage3-qa",
+    "tag": "version-2026-12-08-stage3-qa",
+    "commit": "pending",
+    "date": "2026-12-08",
+    "title": "Question-and-answer panel, redacted stage 3 accounts, opening page rewrite",
+    "summary": "The ask panel now says plainly that this is a question and an answer: choose a question, the avatar searches the approved testimony, read the answer and click its sources, with a 'You asked' box and an empty-state line. The mode toggle shows what each mode is (Exhibit, a 90-second visit; Classroom, a 15-minute session) and the avatar animation is about a third faster. The opening page is rewritten around speaking to an avatar and contrasts the four-sentence archive with the avatar. Stage 3 can show real translated accounts as documents with identifying details blacked out; the text lives only in the STAGE3_ACCOUNTS environment variable, never in the repository.",
+    "llmConfig": "No change to the avatar preset or its checks. api/translation.js (new) serves STAGE3_ACCOUNTS and fails closed: a missing, malformed or over-limit variable (60,000 characters, 6 accounts, 30 paragraphs, 2,000 characters a paragraph) rejects the whole set rather than cutting text, an unknown excerpt id drops only the label, and it is rate limited to 30 requests a minute per address. The excerpt-id list is now shared by the avatar and translation routes (lib/excerpt-ids.js).",
+    "ui": "Stage 3 shows redacted account documents when STAGE3_ACCOUNTS is set, otherwise it stays 'held by Donkosira'."
   }
 ]
