@@ -1,228 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>The Mediation Room — Prototype</title>
-<link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mediation Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="room.css">
 </head>
 <body>
+<!--
+  The Mediation Room: speak to the avatar, which answers only from anonymised,
+  approved testimony held in a private OpenRouter preset (see api/avatar.js).
+  No testimony is stored in this public repository: excerpts appear on the
+  page only when the avatar quotes them. The earlier synthetic prototype is
+  kept at synthetic.html.
+-->
 
-<noscript>
-  <div style="max-width:640px;margin:3rem auto;padding:1.4rem;border:1px solid #cfc4ac;border-radius:6px;font-family:sans-serif;">
-    <strong>This prototype needs JavaScript.</strong> The chat, starter questions, refusal rules, and reflection flow all depend on it — with JavaScript disabled, this page can't run. Please enable JavaScript and reload.
-  </div>
-</noscript>
-
-<!-- ===================== SCREEN 0 — Disclaimer / Entry ===================== -->
-<section id="screen-0" class="screen active" tabindex="-1">
-  <div class="wrap">
-    <h1>The Mediation Room</h1>
-    <p class="subtitle">A prototype from Donkosira × Jiwe Games for Thought × SOAS × Code for Africa</p>
-
-    <p class="hook-line">What gets lost when a human life becomes a public record?</p>
-    <p class="hook-subline">Step into the Mediation Room — a simulated archive that shows how histories are preserved, what must be protected, and why some questions should stay unanswered.</p>
-
-    <div class="disclaimer-box">
-      <p><strong>This is a prototype.</strong> All testimony you'll read here is synthetic — written for this demo, not a real person's words, and not something to treat as talking to a survivor or a victim.</p>
-      <p>Who you're actually querying: a <strong>synthetic AI persona</strong> — a constructed, disclosed voice for holding and presenting protected fragments of testimony. It is not a chatbot playing a survivor, not a witness, and not a historical record. Everything it says is drawn from a small, fixed set of pre-written, reviewed answers.</p>
-      <button class="btn-link" id="methodology-toggle-0" aria-expanded="false">Read the full methodology note ▾</button>
-      <!-- Populated by app.js from the single METHODOLOGY_TEXT constant — see
-           the comment above that constant for why this used to be a separate,
-           hand-maintained (and drifted) copy. -->
-      <div class="methodology-note-inline" id="methodology-note-0"></div>
-      <button class="btn-link open-rules" type="button">View the rules this AI follows ▾</button>
-    </div>
-
-    <button class="btn-primary" id="enter-btn">Enter</button>
-  </div>
-</section>
-
-<!-- ===================== SCREEN 1 — Public Archive Summary ===================== -->
-<section id="screen-1" class="screen" tabindex="-1">
-  <div class="layer-bar">
-    <button type="button" class="back-btn" data-back="0">← Back</button>
-    <div class="layer-indicator" aria-label="Layers of mediation between you and the original lived experience — click any layer">
-      <button type="button" class="layer" data-layer="lived" title="This layer can't be shown directly — click to learn why">Lived Experience</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="interview" title="This layer can't be shown directly — click to learn why">The Interview</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="translation" title="This layer can't be shown directly — click to learn why">The Translation</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="research" title="Go to the public archive summary">The Public Archive</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="ai" title="Go to the Mediation Room chat">AI Mediation</button>
+<!-- Threshold: content note before anything else -->
+<div class="threshold" id="threshold" role="dialog" aria-modal="true" aria-labelledby="th-h">
+  <div class="threshold-box">
+    <p class="kicker">Before you enter</p>
+    <h1 id="th-h">The Mediation Room</h1>
+    <p class="lede">You are not here to talk to a survivor. You are here to see what survives when testimony becomes public.</p>
+    <p>This room holds <strong>real testimony</strong>: excerpts from women who gave testimony to Donkosira about working away from home for wages paid in grain and old clothes. Some accounts describe hard working conditions, hunger and mistreatment.</p>
+    <p>You will speak to the room's <strong>avatar</strong>. It is not any of these women and will never speak as them. It answers only with excerpts and answers Donkosira approved, shows you where each answer comes from, and marks what was removed to protect the women.</p>
+    <p class="small">Please do not type names, places or personal details. The room does not save your conversation.</p>
+    <div class="threshold-actions">
+      <button type="button" class="btn" id="enter">Enter the room</button>
+      <button type="button" class="btn-ghost" data-open="about">How this works</button>
     </div>
   </div>
-  <div class="wrap">
-    <h2>Public Archive Summary</h2>
-    <div class="archive-summary" id="archive-summary-text">
-      This history involves descent-based discrimination: people treated as lower-status — denied land, marriage, work, or a public voice — because of who their ancestors were, not anything they did themselves. These histories are often difficult to document because speaking openly can reopen the very stigma it describes. Silence may protect individuals, but it also makes the harm harder to understand, remember, or challenge.
-    </div>
-    <p class="prompt-line">This summary is accurate to the testimony behind it, but incomplete — for the purposes of this exercise, treat it as if it represents a real life.<br />What is missing when lived experience is reduced to a public record?</p>
-    <button class="btn-primary" id="enter-room-btn">Enter the Mediation Room</button>
-  </div>
-  <footer class="site-footer">
-    <button class="btn-link open-methodology">About this prototype / methodology note</button>
-  </footer>
-</section>
+</div>
 
-<!-- ===================== SCREEN "avatar" — Held Fragments test step =====================
-     Research step, not a shipped feature — see BRIEF-avatar-test-step.md. Only reachable
-     when ?avatar is in the URL (checked in app.js's useAvatarTestMode()); real visitors
-     never see this screen, and #enter-room-btn goes straight to the chat room as before.
-     Self-contained: no dependency on chat-rendering code, safe to pull back out. -->
-<section id="screen-avatar" class="screen" tabindex="-1">
-  <div class="wrap avatar-test-wrap">
-    <h2>Before you enter</h2>
-    <p class="subtitle">Who you're about to talk to.</p>
-    <div class="avatar-stage">
-      <div class="avatar-visual" id="avatar-visual" data-state="idle" aria-hidden="true">
-        <span class="fragment f1"></span>
-        <span class="fragment f2"></span>
-        <span class="fragment f3"></span>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">The Mediation Room</div>
+      <div class="rec">Donkosira &times; Jiwe Games for Thought &times; SOAS &times; Code for Africa &middot; anonymised testimony, translated into English</div>
+    </div>
+    <div class="seg-toggle" role="group" aria-label="Mode">
+      <button type="button" id="m-exhibit" aria-pressed="true">Exhibit</button>
+      <button type="button" id="m-class" aria-pressed="false">Classroom</button>
+    </div>
+  </header>
+
+  <section class="scrub" aria-labelledby="scrub-h">
+    <h2 id="scrub-h">From a life to a record</h2>
+    <p>Step through the five stages between these women's lives and what you can read here.</p>
+    <div class="stages" id="stages" role="group" aria-label="Stages"></div>
+  </section>
+
+  <div class="panes">
+    <section class="pane" aria-labelledby="l-h">
+      <h3 id="l-h">The testimony</h3>
+      <p class="sub" id="l-sub"></p>
+      <div class="meta" aria-label="Record details"><span>Held by: Donkosira</span><span>Names, places, ages: withheld</span><span>Language: translated into English</span><span>Approved excerpts: 15</span></div>
+      <div class="counter" id="counter" aria-live="polite"></div>
+      <div class="text" id="text"></div>
+      <div class="boundary" id="boundary">&mdash; END OF WHAT THE ROOM CAN SHOW &mdash;</div>
+    </section>
+
+    <section class="pane avatar-pane" aria-labelledby="r-h">
+      <h3 id="r-h">Ask the avatar</h3>
+      <div class="avatar-row">
+        <div class="avatar" id="avatar" data-state="idle" aria-hidden="true">
+          <span class="frag f1"></span><span class="frag f2"></span><span class="frag f3"></span><span class="frag f4"></span><span class="frag f5"></span>
+        </div>
+        <div>
+          <p class="avatar-says" id="avatar-status" aria-live="polite">The avatar is listening.</p>
+          <p class="sub">It answers only from approved, mediated testimony, and says so when the record is silent. It is not any of the women.</p>
+        </div>
       </div>
-      <p class="avatar-caption" id="avatar-caption" aria-live="polite"></p>
-    </div>
-    <button class="btn-primary" id="avatar-continue-btn" style="display:none;">Continue to the room →</button>
-  </div>
-</section>
-
-<!-- ===================== SCREEN 2 — The Mediation Room (chat) ===================== -->
-<section id="screen-2" class="screen" tabindex="-1" style="min-height:100vh;">
-  <div class="layer-bar">
-    <button type="button" class="back-btn" data-back="1">← Back</button>
-    <div class="layer-indicator" aria-label="Layers of mediation between you and the original lived experience — click any layer">
-      <button type="button" class="layer" data-layer="lived" title="This layer can't be shown directly — click to learn why">Lived Experience</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="interview" title="This layer can't be shown directly — click to learn why">The Interview</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="translation" title="This layer can't be shown directly — click to learn why">The Translation</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="research" title="Go to the public archive summary">The Public Archive</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="ai" title="Go to the Mediation Room chat">AI Mediation</button>
-    </div>
+      <div class="verbs" aria-label="What the avatar can do"><span><b>Quote</b> an excerpt</span><span><b>Notice</b> a pattern</span><span><b>Explain</b> what was changed</span><span><b>Refuse</b> what would expose someone</span></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask classroom-only" id="askform">
+        <label for="askin" class="vh">Your question</label>
+        <input id="askin" type="text" maxlength="500" placeholder="Ask the avatar a question" autocomplete="off">
+        <button class="btn" type="submit">Ask</button>
+      </form>
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
   </div>
 
-  <div class="chat-header">
-    <h2 style="margin-bottom:0.2rem;">The Mediation Room</h2>
-    <p class="subtitle" style="margin-top:0;">You're speaking with a synthetic AI persona, not a survivor. Ask a question, or choose one below. Some questions will be refused on purpose — refusals here protect real people's privacy, resist turning testimony into spectacle, and refuse to assign blame or impersonate a survivor.</p>
-    <button class="btn-link open-rules" type="button">View the rules this AI follows ▾</button>
-    <div class="version-toggle" id="version-toggle" style="display:none;">
-      <span class="version-toggle-label">Testing mode — answer source:</span>
-      <button type="button" class="version-btn" data-version="local">Local matcher</button>
-      <button type="button" class="version-btn" data-version="server">Server matcher</button>
-      <button type="button" class="version-btn" data-version="a">Version A (retrieval)</button>
-      <button type="button" class="version-btn" data-version="b">Version B (composed)</button>
-    </div>
-  </div>
+  <section class="reflect" aria-labelledby="rf-h">
+    <h2 id="rf-h">Before you leave</h2>
+    <ol>
+      <li>What did the testimony give you that the archive summary did not?</li>
+      <li>What do you think was lost along the way: in translation, in what was withheld, or in this avatar?</li>
+      <li>Did the avatar help these women's words come through, or get in the way?</li>
+    </ol>
+  </section>
 
-  <div class="starter-questions">
-    <div class="label">Starter questions</div>
-    <div class="chip-row" id="starter-chip-row">Loading starter questions…</div>
-  </div>
-
-  <div class="chat-log" id="chat-log" aria-live="polite"></div>
-
-  <div class="reflect-btn-wrap" id="reflect-btn-wrap">
-    <button type="button" id="reflect-btn">I'm ready to reflect →</button>
-  </div>
-
-  <form class="input-row" id="chat-form">
-    <label class="visually-hidden" for="chat-input">Ask a question</label>
-    <input type="text" id="chat-input" placeholder="Ask a question…" autocomplete="off" />
-    <button type="submit">Ask</button>
-  </form>
-
-  <footer class="site-footer">
-    <button class="btn-link open-methodology">About this prototype / methodology note</button>
+  <footer>
+    <button type="button" class="link" data-open="about">How this works</button>
+    <button type="button" class="link" data-open="rules">The rules the avatar follows</button>
+    <a class="link" href="synthetic.html">Earlier synthetic prototype</a>
   </footer>
-</section>
+</div>
 
-<!-- ===================== SCREEN 3 — Reflection ===================== -->
-<section id="screen-3" class="screen" tabindex="-1">
-  <div class="layer-bar">
-    <button type="button" class="back-btn" data-back="2">← Back</button>
-    <div class="layer-indicator" aria-label="Layers of mediation between you and the original lived experience — click any layer">
-      <button type="button" class="layer" data-layer="lived" title="This layer can't be shown directly — click to learn why">Lived Experience</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="interview" title="This layer can't be shown directly — click to learn why">The Interview</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="translation" title="This layer can't be shown directly — click to learn why">The Translation</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="research" title="Go to the public archive summary">The Public Archive</button>
-      <span class="arrow">→</span>
-      <button type="button" class="layer" data-layer="ai" title="Go to the Mediation Room chat">AI Mediation</button>
-    </div>
-  </div>
-  <div class="wrap">
-    <h2>Before you go</h2>
-    <p class="subtitle">Here's the public archive summary again, for comparison.</p>
-    <div class="archive-summary" id="reflect-archive-recap">
-      This history involves descent-based discrimination: people treated as lower-status — denied land, marriage, work, or a public voice — because of who their ancestors were, not anything they did themselves. These histories are often difficult to document because speaking openly can reopen the very stigma it describes. Silence may protect individuals, but it also makes the harm harder to understand, remember, or challenge.
-    </div>
-
-    <div class="reflection-block">
-      <label for="reflect-1">Did this conversation flatten the emotional weight of the history, or did the mediation labels help you notice what had been simplified?</label>
-      <textarea id="reflect-1" placeholder="Type your thoughts here…"></textarea>
-    </div>
-    <div class="reflection-block">
-      <label for="reflect-2">What did the AI refuse to share that a public archive summary would normally leave out too — and did noticing that refusal change how you read the summary on the previous screen?</label>
-      <textarea id="reflect-2" placeholder="Type your thoughts here…"></textarea>
-    </div>
-    <div class="reflection-block">
-      <label for="reflect-3">What did this interaction let you understand that the two-paragraph public summary couldn't — and what still stayed out of reach even here?</label>
-      <textarea id="reflect-3" placeholder="Type your thoughts here…"></textarea>
-    </div>
-    <p class="subtitle">These reflections stay in your browser only — nothing here is saved or sent anywhere.</p>
-
-    <button class="btn-primary" id="finish-btn">Return to the archive summary</button>
-  </div>
-  <footer class="site-footer">
-    <button class="btn-link open-methodology">About this prototype / methodology note</button>
-  </footer>
-</section>
-
-<!-- ===================== Methodology modal ===================== -->
-<div id="methodology-modal" class="modal-overlay">
+<div class="modal" id="modal-about" role="dialog" aria-modal="true" aria-labelledby="about-h">
   <div class="modal-box">
-    <h2>Methodology note</h2>
-    <!-- Pre-filled directly (kept in sync with app.js's METHODOLOGY_TEXT by hand)
-         so this never reads blank if JS is slow to attach — app.js overwrites it
-         with the same text on load, which is a harmless no-op when they match. -->
-    <p id="methodology-body">This prototype was built by Jiwe Games for Thought with Donkosira, SOAS (Marie Rodet), and Code for Africa's AI Sandbox fellowship. Every piece of testimony in this demo is synthetic — written to test the interaction model, not drawn from a real witness. It is not a simulation of a real survivor, not a replacement for testimony or human facilitation, and not an oracle of historical truth. It exists to make visible how testimony changes as it moves through memory, research mediation, and AI mediation, and to test refusal rules and mediation labels before any real testimony is ever involved.</p>
-    <button class="btn-primary" id="methodology-modal-close">Close</button>
+    <h2 id="about-h">How this works</h2>
+    <p>This room was built by Jiwe Games for Thought with Donkosira, SOAS (Marie Rodet), and Code for Africa's AI Sandbox fellowship.</p>
+    <p>It shows anonymised excerpts from real testimonies given to Donkosira, translated into English. Names, villages, the places the women worked and their ages are replaced with <span class="withheld">withheld to protect identity</span>. Notes in square brackets come from the translator. Donkosira approved every excerpt and every answer and has the final say on what appears here.</p>
+    <p>The avatar is a guide, not a person and not a witness. It is driven by an AI model that can only return approved text, word for word, or say that the record does not hold an answer. If the model cannot be reached, the avatar says so; nothing is shown in its place.</p>
+    <p>The room does not save your conversation. Your questions are passed to an AI service to be answered, so please do not type names, places or personal details. If you think you recognise someone, write to the project team at rock at jiwe dot io rather than here.</p>
+    <button type="button" class="btn" data-close>Close</button>
   </div>
 </div>
 
-<!-- ===================== Rules modal — same list injected into the AI's own system prompt (matcher.js HARD_RULES) ===================== -->
-<div id="rules-modal" class="modal-overlay">
+<div class="modal" id="modal-rules" role="dialog" aria-modal="true" aria-labelledby="rules-h">
   <div class="modal-box">
-    <h2>The rules this AI follows</h2>
-    <p class="subtitle" style="margin-top:0;">This isn't a summary written after the fact — it's the same rule list given directly to the AI. Nothing here is enforced on it that isn't also disclosed to you.</p>
-    <ul id="rules-list" class="rules-list"></ul>
-    <button class="btn-primary" id="rules-modal-close">Close</button>
+    <h2 id="rules-h">The rules the avatar follows</h2>
+    <p class="sub">These are the rules the avatar's AI model is given. Nothing is enforced on it that is not also shown to you.</p>
+    <ul class="rules" id="rules"></ul>
+    <button type="button" class="btn" data-close>Close</button>
   </div>
 </div>
 
-<!-- ===================== Layer info modal (for non-navigable layers) ===================== -->
-<div id="layer-info-modal" class="modal-overlay">
-  <div class="modal-box">
-    <h2 id="layer-info-title"></h2>
-    <p id="layer-info-body"></p>
-    <button class="btn-primary" id="layer-info-close">Close</button>
-  </div>
-</div>
-
-<!-- ===================== Dev badge (test mode only) ===================== -->
-<div id="dev-badge" style="display:none;"></div>
-
-<!-- The content pack must load before matcher.js. It is generated from
-     packs/synthetic.json (node tools/build-pack-js.js) and is the only pack
-     that ever ships to a browser. -->
-<script src="packs/synthetic.pack.js"></script>
-<script src="matcher.js"></script>
-<script src="app.js"></script>
+<script src="room.js"></script>
 </body>
 </html>
