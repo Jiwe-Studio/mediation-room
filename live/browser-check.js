@@ -11,7 +11,7 @@ const path = require("path");
     if (msg.type() === "error") errors.push(msg.text());
   });
 
-  const fileUrl = "file://" + path.join(__dirname, "index.html");
+  const fileUrl = "file://" + path.join(__dirname, "synthetic.html");
   await page.goto(fileUrl);
 
   // Screen 0 -> Enter

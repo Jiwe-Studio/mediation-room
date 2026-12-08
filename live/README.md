@@ -1,4 +1,16 @@
-# The Mediation Room — Seed Prototype
+# The Mediation Room
+
+> **December 2026: the main page is now the avatar room.** `index.html` (with
+> `room.js` and `room.css`) is where visitors speak to the room's avatar, which
+> answers only from anonymised, Donkosira-approved testimony held in the private
+> OpenRouter preset `@preset/mediation-room-voice-3` (override with
+> `AVATAR_PRESET_NAME`), through `api/avatar.js`. That route fails closed: if
+> OpenRouter cannot be reached or returns anything malformed, the avatar says it
+> cannot answer and nothing is shown in its place. No testimony is in this
+> repository. Test it with `node test-avatar-api.js`. The synthetic prototype
+> described below is kept at `synthetic.html`.
+
+## The synthetic seed prototype (synthetic.html)
 
 A static, client-side web chatbot prototype exploring how AI can support
 ethical public presentation of testimony without exposing the people behind
