@@ -92,7 +92,7 @@
   {
     "id": "one-page-attrition-viewer",
     "tag": "version-2026-12-08-one-page",
-    "commit": "eb101dd",
+    "commit": "da87e98",
     "date": "2026-12-08",
     "title": "One-page attrition viewer",
     "summary": "A separate entry at /one-page/ built around the lossy pipeline: a five-stage scrubber (lived experience, interview, translation, public archive, AI mediation) shows how many sentences each stage carries, a clean/diff toggle shows what the archive dropped and why, and a side panel answers questions only with linked quotes from the record. When the record stops, it shows a held-silence plaque instead of an answer. Exhibit and classroom modes. Runs on a new record format (schema 2) with an invented sample record; the current site at the root is unchanged.",
