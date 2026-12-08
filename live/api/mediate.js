@@ -23,6 +23,17 @@ function extractJsonObject(raw) {
   }
 }
 
+// Which preset answers. Chosen by the deployment, never by the visitor.
+// Real mode uses its own preset so the synthetic one, which
+// generate-system-prompt.js regenerates from matcher.js, can never
+// overwrite the real-testimony instructions (or the other way round).
+function presetName() {
+  if (process.env.SITE_MODE === "real") {
+    return process.env.REAL_PRESET_NAME || "@preset/mediation-room-real";
+  }
+  return "@preset/mediation-room-voice";
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.status(405).json({ error: "method not allowed" });
@@ -49,7 +60,7 @@ module.exports = async (req, res) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "@preset/mediation-room-voice",
+        model: presetName(),
         messages: [{ role: "user", content: question }],
       }),
     });
@@ -65,7 +76,9 @@ module.exports = async (req, res) => {
     const parsed = extractJsonObject(raw);
 
     if (!parsed || typeof parsed.type !== "string") {
-      res.status(502).json({ error: "unparseable model output", raw: raw.slice(0, 300) });
+      // In real mode the raw output may contain testimony, so it is not echoed.
+      const detail = process.env.SITE_MODE === "real" ? {} : { raw: raw.slice(0, 300) };
+      res.status(502).json({ error: "unparseable model output", ...detail });
       return;
     }
 

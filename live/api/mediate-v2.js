@@ -27,6 +27,12 @@ function extractJsonObject(raw) {
 }
 
 module.exports = async (req, res) => {
+  // Real-testimony deployments answer only through api/mediate.js. This
+  // route serves synthetic content, so it is switched off there.
+  if (process.env.SITE_MODE === "real") {
+    res.status(404).json({ error: "not available" });
+    return;
+  }
   if (req.method !== "POST") {
     res.status(405).json({ error: "method not allowed" });
     return;

@@ -35,6 +35,15 @@ const LABELS = {
     explanation:
       "This answer comes from synthetic demo content created to test the mediation experience. It is not a direct quote from a real person.",
   },
+  // Real-testimony mode only (see site-copy.js). Never used by the synthetic
+  // pack: validatePack() already refuses real content labelled "synthetic",
+  // and this label exists so real excerpts are never shown as "unknown".
+  TESTIMONY: {
+    id: "testimony",
+    name: "Anonymised Testimony, Translated",
+    explanation:
+      "Words from a real testimony, translated into English. Details that could identify someone are marked [withheld to protect identity].",
+  },
   CONTEXT: {
     id: "context",
     name: "Context-Supported",
