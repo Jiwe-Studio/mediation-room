@@ -25,7 +25,7 @@
     { n: 4, name: "The public archive", bar: 8, barLabel: "4 sentences",
       sub: "What a researcher would find in a catalogue: accurate, smooth, and almost empty." },
     { n: 5, name: "The avatar", bar: 70, barLabel: "15 approved excerpts",
-      sub: "The approved excerpts the avatar can reach. They appear here as the avatar quotes them, with every removal marked." },
+      sub: "Where the archive keeps four sentences, the avatar can reach the women's own words: 15 approved excerpts, in translation. It follows your questions through them, shows where each answer comes from, and marks every removal. It cannot reach past the translation. Excerpts appear here as the avatar quotes them." },
   ];
 
   const LABELS = {

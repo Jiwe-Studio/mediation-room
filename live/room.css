@@ -38,6 +38,11 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 .threshold h1{font-family:var(--serif);font-weight:500;font-size:40px;margin:4px 0 12px}
 .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0}
 .lede{font-family:var(--serif);font-size:22px;line-height:1.4}
+.contrast{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.contrast>div{border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:var(--panel)}
+.contrast>div:last-child{border-color:var(--accent)}
+.contrast p{margin:4px 0 0}
+@media (max-width:600px){.contrast{grid-template-columns:1fr}}
 .threshold-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
 
 /* scrubber */
