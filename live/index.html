@@ -41,8 +41,8 @@
       <div class="rec">Donkosira &times; Jiwe Games for Thought &times; SOAS &times; Code for Africa &middot; anonymised testimony, translated into English</div>
     </div>
     <div class="seg-toggle" role="group" aria-label="Mode">
-      <button type="button" id="m-exhibit" aria-pressed="true">Exhibit</button>
-      <button type="button" id="m-class" aria-pressed="false">Classroom</button>
+      <button type="button" id="m-exhibit" aria-pressed="true">Exhibit<span class="d">90-second visit</span></button>
+      <button type="button" id="m-class" aria-pressed="false">Classroom<span class="d">15-minute session</span></button>
     </div>
   </header>
 
@@ -63,23 +63,30 @@
     </section>
 
     <section class="pane avatar-pane" aria-labelledby="r-h">
-      <h3 id="r-h">Ask the avatar</h3>
+      <div class="eyebrow">Question and answer</div>
+      <h3 id="r-h">Ask the avatar a question</h3>
       <div class="avatar-row">
         <div class="avatar" id="avatar" data-state="idle" aria-hidden="true">
           <span class="frag f1"></span><span class="frag f2"></span><span class="frag f3"></span><span class="frag f4"></span><span class="frag f5"></span>
         </div>
         <div>
-          <p class="avatar-says" id="avatar-status" aria-live="polite">The avatar is listening.</p>
-          <p class="sub">It answers only from approved, mediated testimony, and says so when the record is silent. It is not any of the women.</p>
+          <p class="avatar-says" id="avatar-status" aria-live="polite">Waiting for your question.</p>
+          <p class="sub">The avatar answers only from approved, mediated testimony, and says so when the record is silent. It is not any of the women.</p>
         </div>
       </div>
-      <div class="verbs" aria-label="What the avatar can do"><span><b>Quote</b> an excerpt</span><span><b>Notice</b> a pattern</span><span><b>Explain</b> what was changed</span><span><b>Refuse</b> what would expose someone</span></div>
+      <ol class="how" aria-label="How asking works">
+        <li><b>Choose</b> a question</li>
+        <li>The avatar <b>searches</b> the approved testimony</li>
+        <li><b>Read</b> the answer, then click its sources</li>
+      </ol>
+      <p class="prompt" id="prompt">Choose a question to ask<span class="classroom-inline">, or type your own below</span>:</p>
       <div class="chips" id="chips"></div>
       <form class="ask classroom-only" id="askform">
         <label for="askin" class="vh">Your question</label>
-        <input id="askin" type="text" maxlength="500" placeholder="Ask the avatar a question" autocomplete="off">
+        <input id="askin" type="text" maxlength="500" placeholder="Type your own question, then press Ask" autocomplete="off">
         <button class="btn" type="submit">Ask</button>
       </form>
+      <div class="verbs" aria-label="What the avatar can do"><span class="verbs-h">Every answer is one of four moves:</span><span><b>Quote</b> an excerpt</span><span><b>Notice</b> a pattern</span><span><b>Explain</b> what was changed</span><span><b>Refuse</b> what would expose someone</span></div>
       <div class="log" id="log" aria-live="polite"></div>
     </section>
   </div>

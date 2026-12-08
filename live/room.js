@@ -199,7 +199,9 @@
       b.className = "chip";
       const v = document.createElement("span"); v.className = "v"; v.textContent = x.verb;
       const q = document.createElement("span"); q.className = "q"; q.textContent = x.q;
-      b.append(v, q);
+      const go = document.createElement("span"); go.className = "go"; go.setAttribute("aria-hidden", "true"); go.textContent = "Ask \u2192";
+      b.append(v, q, go);
+      b.setAttribute("aria-label", "Ask: " + x.q);
       b.addEventListener("click", () => ask(x.q));
       c.appendChild(b);
     });
@@ -277,7 +279,7 @@
         a.appendChild(s);
       }
       $("boundary").classList.add("on");
-      setAvatar("idle", "The record stops here. The avatar is listening.");
+      setAvatar("idle", "The record stops here. Choose another question.");
       return;
     }
 
@@ -314,7 +316,7 @@
 
     if (isExcerpt && r.id) setStage(5, r.id);
     setAvatar("speaking", isExcerpt ? "The avatar is quoting the testimony." : "The avatar is answering.");
-    setTimeout(() => { if (!busy) setAvatar("idle", "The avatar is listening."); }, 2500);
+    setTimeout(() => { if (!busy) setAvatar("idle", "Waiting for your question."); }, 1800);
   }
 
   function renderUnavailable(a) {
@@ -334,7 +336,7 @@
     document.querySelectorAll(".chip").forEach((b) => (b.disabled = true));
     $("boundary").classList.remove("on");
     const turn = addTurn(question);
-    setAvatar("listening", "The avatar is searching the approved testimony…");
+    setAvatar("listening", "Searching the approved testimony for an answer…");
     try {
       const res = await fetch("/api/avatar", {
         method: "POST",
@@ -375,7 +377,7 @@
     quoted.length = 0;
     $("log").textContent = "";
     setStage(4);
-    setAvatar("idle", "The avatar is listening.");
+    setAvatar("idle", "Waiting for your question.");
     $("threshold").hidden = false;
   }
 

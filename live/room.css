@@ -24,7 +24,8 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 .brand{font-family:var(--serif);font-size:22px;font-weight:500}
 .rec{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .seg-toggle{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.seg-toggle button{background:transparent;border:0;padding:8px 14px;cursor:pointer;font-size:13px;min-height:40px}
+.seg-toggle button{background:transparent;border:0;padding:6px 14px;cursor:pointer;font-size:13px;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
+.seg-toggle .d{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;opacity:.8}
 .seg-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
 
 .btn{background:var(--accent);color:#fff;border:0;border-radius:4px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:42px}
@@ -50,7 +51,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 .stage .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .stage .name{font-family:var(--serif);font-size:18px;line-height:1.15}
 .bar{height:8px;background:var(--gap);border-radius:2px;overflow:hidden;margin-top:auto}
-.bar i{display:block;height:100%;background:var(--ink);transition:width .5s}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .35s}
 .bar.held{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 6px)}
 .bar-label{font-family:var(--mono);font-size:11px;color:var(--muted)}
 
@@ -80,19 +81,19 @@ body.classroom .meta{display:flex}
 
 /* avatar: "Held Fragments", faceless, five drifting translucent fragments */
 .avatar-row{display:flex;gap:18px;align-items:center;margin:6px 0 14px}
-.avatar{position:relative;width:120px;height:120px;flex:none;transition:opacity .6s}
-.frag{position:absolute;border-radius:50%;filter:blur(1.5px);opacity:.82;transition:transform 1.1s ease,opacity 1.1s ease}
+.avatar{position:relative;width:120px;height:120px;flex:none;transition:opacity .4s}
+.frag{position:absolute;border-radius:50%;filter:blur(1.5px);opacity:.82;transition:transform .7s ease,opacity .7s ease}
 .f1{width:58px;height:58px;background:var(--accent);top:16px;left:14px}
 .f2{width:44px;height:44px;background:var(--accent-soft);border:1px solid var(--line);top:58px;left:62px}
 .f3{width:32px;height:32px;background:var(--muted);opacity:.45;top:8px;left:76px}
 .f4{width:24px;height:24px;background:var(--accent);opacity:.5;top:78px;left:20px}
 .f5{width:18px;height:18px;background:var(--ink);opacity:.35;top:44px;left:96px}
-.avatar[data-state="idle"] .f1{animation:drift 4s ease-in-out infinite}
-.avatar[data-state="idle"] .f2{animation:drift 4.6s ease-in-out infinite reverse}
-.avatar[data-state="idle"] .f3{animation:drift 5.2s ease-in-out infinite}
-.avatar[data-state="idle"] .f4{animation:drift 5.8s ease-in-out infinite reverse}
-.avatar[data-state="idle"] .f5{animation:drift 6.4s ease-in-out infinite}
-.avatar[data-state="listening"] .frag{animation:pulse 1.4s ease-in-out infinite}
+.avatar[data-state="idle"] .f1{animation:drift 2.6s ease-in-out infinite}
+.avatar[data-state="idle"] .f2{animation:drift 3s ease-in-out infinite reverse}
+.avatar[data-state="idle"] .f3{animation:drift 3.4s ease-in-out infinite}
+.avatar[data-state="idle"] .f4{animation:drift 3.8s ease-in-out infinite reverse}
+.avatar[data-state="idle"] .f5{animation:drift 4.2s ease-in-out infinite}
+.avatar[data-state="listening"] .frag{animation:pulse .9s ease-in-out infinite}
 .avatar[data-state="listening"] .f1{transform:translate(12px,10px) scale(.9)}
 .avatar[data-state="listening"] .f2{transform:translate(-10px,-8px) scale(.9)}
 .avatar[data-state="listening"] .f3{transform:translate(-14px,12px) scale(.9)}
@@ -171,3 +172,23 @@ footer{display:flex;flex-wrap:wrap;gap:18px;padding:16px 0 40px;border-top:1px s
   .pane{padding:18px 16px}
 }
 @media (prefers-reduced-motion:reduce){.frag,.bar i,.excerpt,.boundary{transition:none!important;animation:none!important}}
+
+/* Question and answer framing */
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.how{list-style:none;counter-reset:s;display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;padding:0;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.how li{counter-increment:s;display:flex;align-items:baseline;gap:7px}
+.how li::before{content:counter(s);font-family:var(--mono);font-size:11px;color:var(--ground);background:var(--accent);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.how b{color:var(--ink);font-weight:500}
+.prompt{font-family:var(--sans);font-size:14px;color:var(--ink);margin:0 0 8px}
+.classroom-inline{display:none}
+body.classroom .classroom-inline{display:inline}
+.chip{align-items:center}
+.chip .q{flex:1}
+.chip .go{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.chip:hover .go,.chip:focus-visible .go{color:var(--accent)}
+.verbs{margin:0 0 16px;align-items:baseline}
+.verbs-h{color:var(--muted);flex-basis:100%}
+.log:empty{border-top:1px dashed var(--line);display:block}
+.log:empty::before{content:"Your question and the avatar\2019s answer will appear here.";font-family:var(--sans);font-size:14px;color:var(--muted)}
+.turn-q{background:var(--gap);border:1px solid var(--line);border-radius:4px;padding:8px 12px;color:var(--ink);font-size:15px}
+.turn-q::before{content:"You asked \2014  ";color:var(--muted)}
