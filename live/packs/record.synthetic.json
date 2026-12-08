@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "id": "record-synthetic-b14",
+  "origin": "synthetic",
+  "title": "Record B-14",
+  "note": "Invented layout sample. Not testimony.",
+  "segments": [
+    {"id":"s1","text":"We left before dawn.","stages":{"interview":"full","translation":"full","archive":"full"},"tags":["leaving"]},
+    {"id":"p1","kind":"marker","text":"[pause, 4 s]","stages":{"interview":"full","translation":"ghost","archive":"ghost"},"why":"pause not transcribed"},
+    {"id":"s2","text":"Nobody wrote down the names of the younger ones.","stages":{"interview":"full","translation":"full","archive":"full"},"tags":["younger"]},
+    {"id":"s3","text":"My mother had a word for it that I cannot give you in your language.","note":"[idiom not translated: no English equivalent]","stages":{"interview":"full","translation":"note","archive":"ghost"},"why":"lost in translation","tags":["word"]},
+    {"id":"s4","text":"They told us the papers would follow in the spring.","stages":{"interview":"full","translation":"full","archive":"full"},"tags":["papers","waiting"]},
+    {"id":"m1","kind":"marker","text":"[inaudible, 4 s]","stages":{"interview":"full","translation":"full","archive":"ghost"},"why":"inaudible passage dropped"},
+    {"id":"s5","text":"That was the last time we saw the clerk.","stages":{"interview":"full","translation":"full","archive":"full"},"tags":["clerk","waiting"]},
+    {"id":"s6","text":"The neighbours knew. Nobody said it at the market.","stages":{"interview":"full","translation":"full","archive":"ghost"},"why":"cut by the archivist","tags":["neighbours"]},
+    {"id":"s7","text":"We stopped asking, because asking was how you showed them you were still waiting.","stages":{"interview":"full","translation":"full","archive":"ghost"},"why":"cut by the archivist","tags":["waiting"]},
+    {"id":"q1","kind":"interviewer","text":"Interviewer: Did the papers ever come?","stages":{"interview":"full","translation":"ghost","archive":"ghost"},"why":"interviewer question not kept"}
+  ],
+  "topics": [
+    {"id":"leaving","label":"leaving","keywords":["dawn","before dawn","departure"]},
+    {"id":"papers","label":"the papers","keywords":["paper","document","spring"]},
+    {"id":"clerk","label":"the clerk","keywords":["clerk","official"]},
+    {"id":"younger","label":"the younger ones","keywords":["younger","names","children"]},
+    {"id":"neighbours","label":"the neighbours","keywords":["neighbour","market","community"]},
+    {"id":"word","label":"the word for it","keywords":["word","mother","idiom","language"]},
+    {"id":"waiting","label":"waiting","keywords":["waiting","wait"],"pattern":true}
+  ],
+  "chips": [
+    {"verb":"Locate","q":"What does the record say about the papers?"},
+    {"verb":"Compare","q":"What did the public archive leave out?"},
+    {"verb":"Notice","q":"What keeps coming up?"},
+    {"verb":"Stay silent","q":"Did the papers ever come?"}
+  ],
+  "end": {"segment":"q1","triggers":["ever come","reunit","what happened after","what happened next"],"line":"The recorded testimony ends on a question: \"Did the papers ever come?\" No answer follows."}
+}

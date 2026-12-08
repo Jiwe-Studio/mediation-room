@@ -88,5 +88,15 @@
     "summary": "Groundwork for moving from synthetic to real anonymised testimony without that content ever living in this public repository or being sent to a browser. Content (the opening voice passage, the answer bank, the persona/process answers, the greeting) moved out of matcher.js into a pack. matcher.js keeps policy and mechanism: the mediation labels, the refusal rules, the hard-rules list and the engine. Nothing changes for visitors.",
     "llmConfig": "No change to either OpenRouter preset: the generated system prompts are byte-identical to before, so nothing needs re-pasting. New: api/ask.js runs the deterministic matcher on the server, with no model involved. The content pack is chosen by the deployment (CONTENT_PACK), never by anything a visitor sends, and an unknown value fails closed. The question is never logged. createEngine(pack) validates a pack and refuses an invalid one; each engine owns its own index so two packs never share state; the validator never prints entry text, so it is safe to run on a private pack; real-origin content cannot be labelled 'synthetic'.",
     "ui": "No visible change for visitors: the default path still answers locally and makes no server calls. In ?preset test mode the toggle gains a 'Server matcher' option, and the dev badge shows it. Verified unchanged: 30/30 matcher and 25/25 provenance tests, a 66-question before/after behaviour snapshot, and byte-identical generated prompts. Added: 31 pack tests and 17 server-route tests."
+  },
+  {
+    "id": "one-page-attrition-viewer",
+    "tag": "version-2026-12-08-one-page",
+    "commit": "pending (not yet committed)",
+    "date": "2026-12-08",
+    "title": "One-page attrition viewer",
+    "summary": "A separate entry at /one-page/ built around the lossy pipeline: a five-stage scrubber (lived experience, interview, translation, public archive, AI mediation) shows how many sentences each stage carries, a clean/diff toggle shows what the archive dropped and why, and a side panel answers questions only with linked quotes from the record. When the record stops, it shows a held-silence plaque instead of an answer. Exhibit and classroom modes. Runs on a new record format (schema 2) with an invented sample record; the current site at the root is unchanged.",
+    "llmConfig": "No model. Answers come from lib/record-engine.js, an extractive engine: each answer is a list of fixed framing templates and segment ids, and the browser prints the record's own text for each id. Not connected to preset A or preset B.",
+    "ui": "One page, no disclaimer banners. Numbered pills link each quote to its line in the testimony; classroom mode adds a trace of which words are quotes and which the interface supplied. Silence runs three beats: searching, boundary reached, plaque."
   }
 ]

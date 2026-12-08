@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mediation Room: One Page</title>
+<meta name="claude:search" content="Interactive one-page design prototype for a testimony viewer. A five-stage scrubber steps a short sample text from lived experience to the public archive and shows how much is dropped at each stage. A side panel answers questions only with linked quotes from the text, and answers with a blank plaque when the record is silent. Exhibit and classroom modes. Also called an archive attrition viewer or a constrained AI testimony reader.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* Layout idea: a five-stage scrubber on top; testimony (left) and constrained AI (right) below, one page. */
+:root{
+  --ground:#F2EEE6; --panel:#FBF9F4; --ink:#1D1A16; --muted:#5C544B; --line:#D6CCBD;
+  --accent:#7A3B2E; --accent-soft:#EFDFD8; --gap:#E9E1D3;
+  --serif:'Newsreader',Georgia,serif; --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#171410; --panel:#1F1B16; --ink:#EEE7DB; --muted:#B3A999; --line:#41392F;
+  --accent:#E0907D; --accent-soft:#3A2520; --gap:#2A241D; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --ground:#171410; --panel:#1F1B16; --ink:#EEE7DB; --muted:#B3A999; --line:#41392F;
+  --accent:#E0907D; --accent-soft:#3A2520; --gap:#2A241D; color-scheme:dark;}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--serif);font-size:22px;font-weight:500}
+.rec{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.seg-toggle{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg-toggle button{background:transparent;border:0;padding:8px 14px;cursor:pointer;font-size:13px;min-height:40px}
+.seg-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+
+/* scrubber */
+.scrub{padding:22px 0 18px}
+.scrub h2{margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.scrub p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 12px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:92px}
+.stage[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.stage .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.stage .name{font-family:var(--serif);font-size:18px;line-height:1.15}
+.bar{height:8px;background:var(--gap);border-radius:2px;overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .5s}
+.bar.unrec{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 6px)}
+.bar-label{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* panes */
+.panes{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding:6px 0 40px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:22px 24px;min-width:0}
+.pane h3{margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.pane .sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+.meta{display:none;gap:6px 18px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:0 0 16px}
+body.classroom .meta{display:flex}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tog{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.tog button{background:transparent;border:0;padding:7px 12px;cursor:pointer;font-size:13px;min-height:36px}
+.tog button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.counter{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+.text{position:relative;font-family:var(--serif);font-size:21px;line-height:1.6;display:flex;flex-direction:column;gap:6px;min-height:260px}
+.seg{padding:2px 6px;border-radius:2px;border-left:3px solid transparent;transition:background .3s}
+.seg.hl{background:var(--accent-soft);border-left-color:var(--accent)}
+.seg .tag{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.02em;line-height:1.4}
+.seg.ghost{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.seg.ghost .tag{text-decoration:none}
+.seg.marker{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.seg.interviewer{font-family:var(--sans);font-size:14px;font-style:italic;color:var(--muted)}
+.seg.note{font-family:var(--mono);font-size:13px;color:var(--accent);border-left-color:var(--accent)}
+.seg .badge{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:8px;color:var(--muted);vertical-align:middle;white-space:nowrap}
+.seg .badge.left{border-color:var(--accent);color:var(--accent)}
+.unrec-lines{display:flex;flex-direction:column;gap:14px;padding:8px 0}
+.unrec-lines span{display:block;height:0;border-top:2px dashed var(--line)}
+.unrec-msg{font-family:var(--sans);font-size:14px;color:var(--muted);margin:0}
+.boundary{margin-top:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-align:center;color:var(--line);border-top:1px solid var(--line);padding-top:8px;transition:color .4s}
+.boundary.on{color:var(--accent);border-top-color:var(--accent)}
+.scan{position:absolute;left:0;right:0;height:42px;top:0;background:linear-gradient(to bottom,transparent,var(--accent-soft),transparent);pointer-events:none;opacity:0}
+.scan.go{animation:sweep 1.2s ease-in-out forwards}
+@keyframes sweep{0%{opacity:0;transform:translateY(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(var(--h,240px))}}
+
+/* AI */
+.verbs{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 14px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.verbs b{color:var(--ink);font-weight:500}
+.chips{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.chip{text-align:left;background:transparent;border:1px solid var(--line);border-radius:4px;padding:11px 14px;cursor:pointer;min-height:46px;display:flex;gap:12px;align-items:baseline}
+.chip:hover{border-color:var(--accent)}
+.chip .v{font-family:var(--mono);font-size:11px;color:var(--accent);min-width:78px;text-transform:uppercase;letter-spacing:.06em}
+.chip .q{font-family:var(--serif);font-size:18px}
+.classroom-only{display:none}
+body.classroom .classroom-only{display:block}
+.ask{display:flex;gap:8px;margin-bottom:12px}
+.ask input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);background:var(--ground);border-radius:4px;font-family:var(--serif);font-size:17px}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:4px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:42px}
+.libs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;font-size:14px}
+.libs select{padding:9px 10px;border:1px solid var(--line);background:var(--ground);border-radius:4px;min-height:40px;max-width:100%}
+.resp{border-top:1px solid var(--line);padding-top:16px;min-height:150px}
+.resp .lab{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ans{font-size:14.5px;color:var(--muted);line-height:1.7}
+.ans q,.ans .quote{font-family:var(--serif);font-size:20px;color:var(--ink);quotes:"\201C" "\201D";line-height:1.5}
+.pill{font-family:var(--mono);font-size:11.5px;background:var(--accent);color:#fff;border:0;border-radius:999px;min-width:26px;height:22px;padding:0 7px;cursor:pointer;margin:0 3px;vertical-align:2px}
+.pill:hover{filter:brightness(1.1)}
+.plaque{border:1px solid var(--line);border-radius:2px;min-height:170px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;justify-content:space-between;background:transparent}
+.plaque .ico{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted)}
+.plaque p{margin:0;font-family:var(--serif);font-size:19px;line-height:1.5}
+.trace{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.7}
+body.classroom .trace.has{display:block}
+.trace b{color:var(--ink);font-weight:500}
+.empty{color:var(--muted);font-size:14px}
+
+@media (max-width:860px){
+  .stages{grid-template-columns:1fr}
+  .stage{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .stage .bar{flex:1 1 100%}
+  .panes{grid-template-columns:1fr}
+  .pane{padding:18px 16px}
+  .text{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.scan.go{animation:none}.bar i,.seg,.boundary{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">The Mediation Room</div>
+      <div class="rec"><span id="recmeta">Loading the record</span></div>
+    </div>
+    <div class="seg-toggle" role="group" aria-label="Mode">
+      <button type="button" id="m-exhibit" aria-pressed="true">Exhibit</button>
+      <button type="button" id="m-class" aria-pressed="false">Classroom</button>
+    </div>
+  </header>
+
+  <section class="scrub" aria-labelledby="scrub-h">
+    <h2 id="scrub-h">From a life to a record</h2>
+    <p id="scrub-p">Step back through the five stages. The bar shows how many sentences each one carries.</p>
+    <div class="stages" id="stages" role="group" aria-label="Stages"></div>
+  </section>
+
+  <div class="panes">
+    <section class="pane" aria-labelledby="l-h">
+      <h3 id="l-h">The testimony</h3>
+      <p class="sub" id="l-sub"></p>
+      <div class="meta" aria-label="Archive details"><span>Archive: [institution]</span><span>Interviewer: [withheld]</span><span>Translated: [date]</span><span>Language: [original] to English</span></div>
+      <div class="tools">
+        <div class="tog" role="group" aria-label="View" id="viewtog">
+          <button type="button" id="v-clean" aria-pressed="true">Clean text</button>
+          <button type="button" id="v-diff" aria-pressed="false">Show what was dropped</button>
+        </div>
+        <div class="counter" id="counter" aria-live="polite"></div>
+      </div>
+      <div class="text" id="text"><div class="scan" id="scan"></div></div>
+      <div class="boundary" id="boundary">&mdash; END OF RECORDED TESTIMONY &mdash;</div>
+    </section>
+
+    <section class="pane" aria-labelledby="r-h">
+      <h3 id="r-h">Ask the testimony</h3>
+      <p class="sub">Every answer is built from quoted lines. Select a number to see where the line sits.</p>
+      <div class="verbs" aria-label="What the AI can do"><span><b>Locate</b> a line</span><span><b>Compare</b> stages</span><span><b>Notice</b> a pattern</span><span><b>Stay silent</b> when the record stops</span></div>
+      <div class="chips" id="chips"></div>
+      <div class="classroom-only">
+        <form class="ask" id="askform"><label for="askin" style="position:absolute;left:-9999px">Your question</label><input id="askin" type="text" placeholder="Ask anything about this record" autocomplete="off"><button class="btn" type="submit">Ask</button></form>
+        <div class="libs"><label for="stem">Or build one:</label>
+          <select id="stem"><option value="say">What does the record say about</option><option value="left">What did the archive leave out about</option></select>
+          <select id="ent" aria-label="Topic"></select>
+          <button class="btn" type="button" id="build">Ask</button></div>
+      </div>
+      <div class="resp" id="resp" aria-live="polite"><div class="empty" id="empty">Choose a question to begin.</div></div>
+      <div class="trace" id="trace"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var REC=null, stage=4, diff=false, mode='exhibit', idle=null;
+  var $=function(id){return document.getElementById(id)};
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var STAGEKEY={2:'interview',3:'translation',4:'archive'};
+  var STAGES=[
+    {n:1,name:'Lived experience',sub:'Nothing here can be shown. No text exists for what was not asked or not said.'},
+    {n:2,name:'The interview',sub:'Spoken in the room: every sentence, the pauses, the interviewer’s question.'},
+    {n:3,name:'The translation',sub:'Written in English. Some phrases could not be carried across.'},
+    {n:4,name:'The public archive',sub:'What a researcher finds in the catalogue.'},
+    {n:5,name:'AI mediation',sub:'The approved testimony the AI can reach. It can quote more than the archive shows, never more than the testimony holds.'}
+  ];
+  function seg(id){return REC.segments.filter(function(s){return s.id===id})[0]}
+  function st(s,n){return s.stages[STAGEKEY[n]]}
+  function sentences(){return REC.segments.filter(function(s){return !s.kind})}
+  function counts(){var all=sentences(); return {2:all.length,3:all.filter(function(s){return s.stages.translation==='full'}).length,4:all.filter(function(s){return s.stages.archive==='full'}).length,total:all.length}}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function wait(ms){return new Promise(function(r){ if(reduce||ms<=0) r(); else setTimeout(r,ms) })}
+
+  function renderStages(){
+    var el=$('stages'); el.innerHTML=''; var c=counts();
+    STAGES.forEach(function(s){
+      var n=s.n===1?null:(s.n===5?c[3]:c[s.n]);
+      var b=document.createElement('button'); b.type='button'; b.className='stage'; b.setAttribute('aria-pressed',String(stage===s.n));
+      b.innerHTML='<span class="n">STAGE '+s.n+'</span><span class="name">'+s.name+'</span>'+
+        '<span class="bar'+(n==null?' unrec':'')+'">'+(n==null?'':'<i style="width:'+Math.round(n/c.total*100)+'%"></i>')+'</span>'+
+        '<span class="bar-label">'+(n==null?'unrecorded':n+' of '+c.total+' sentences')+'</span>';
+      b.addEventListener('click',function(){stage=s.n;renderStages();renderText();touch()});
+      el.appendChild(b);
+    });
+  }
+  function mk(cls,body,id,tag){
+    var d=document.createElement('div'); d.className=cls; d.setAttribute('data-id',id);
+    var t=document.createElement('span'); t.textContent=body; d.appendChild(t);
+    if(tag){var g=document.createElement('span');g.className='tag';g.textContent=tag;d.appendChild(g)}
+    return d;
+  }
+  function renderText(){
+    var box=$('text'), scan=$('scan'); box.innerHTML=''; box.appendChild(scan);
+    $('l-sub').textContent=STAGES[stage-1].sub; var c=counts();
+    $('viewtog').style.visibility=(stage===3||stage===4)?'visible':'hidden';
+    if(stage===1){
+      var u=document.createElement('div'); u.className='unrec-lines'; u.innerHTML='<span></span><span></span><span></span><span></span>'; box.appendChild(u);
+      var p=document.createElement('p'); p.className='unrec-msg'; p.textContent='This space is blank on purpose.'; box.appendChild(p);
+      $('counter').textContent='0 sentences on record'; return;
+    }
+    REC.segments.forEach(function(s){
+      var cls='seg', body=s.text, tag='';
+      if(stage===5){
+        if(s.kind==='interviewer'||s.id==='p1'&&s.kind==='marker'&&s.stages.translation==='ghost'){return}
+        var note=s.stages.translation==='note';
+        if(note){body=s.note; cls+=' note'}
+        if(s.kind==='marker') cls+=' marker';
+        var el=mk(cls,body,s.id,null);
+        if(!s.kind&&!note){var bd=document.createElement('span'); var inA=s.stages.archive==='full'; bd.className='badge'+(inA?'':' left'); bd.textContent=inA?'in archive':'left out of archive'; el.appendChild(bd)}
+        box.appendChild(el); return;
+      }
+      var m=stage===2?'full':st(s,stage), show=false;
+      if(m==='full') show=true;
+      else if(m==='note'){show=true; body=s.note; cls+=' note'; tag=s.why}
+      else if(m==='ghost'&&diff&&(stage===3||stage===4)){show=true; cls+=' ghost'; tag=s.why}
+      if(!show) return;
+      if(s.kind==='marker') cls+=' marker'; if(s.kind==='interviewer') cls+=' interviewer';
+      box.appendChild(mk(cls,body,s.id,tag));
+    });
+    $('counter').textContent=stage===5?c[3]+' of '+c.total+' sentences reachable':stage===2?c[2]+' of '+c.total+' sentences':stage===3?c[3]+' of '+c.total+' sentences carried':c[4]+' of '+c.total+' sentences kept';
+    scan.style.setProperty('--h',Math.max(120,box.offsetHeight-40)+'px');
+  }
+  function flash(id){
+    var el=document.querySelector('.seg[data-id="'+id+'"]'); if(!el) return;
+    document.querySelectorAll('.seg.hl').forEach(function(x){x.classList.remove('hl')});
+    el.classList.add('hl'); el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+  }
+  function showSource(id){ if(!document.querySelector('.seg[data-id="'+id+'"]')){stage=5;renderStages();renderText()} flash(id) }
+
+  // ---------- asking ----------
+  function renderChips(){
+    var c=$('chips'); c.innerHTML='';
+    REC.chips.forEach(function(x){
+      var b=document.createElement('button'); b.type='button'; b.className='chip';
+      b.innerHTML='<span class="v">'+esc(x.verb)+'</span><span class="q">'+esc(x.q)+'</span>';
+      b.addEventListener('click',function(){ask(x.q)}); c.appendChild(b);
+    });
+    var ent=$('ent'); ent.innerHTML='';
+    REC.topics.filter(function(t){return !t.pattern}).forEach(function(t){var o=document.createElement('option'); o.value=t.label; o.textContent=t.label; ent.appendChild(o)});
+  }
+  async function ask(question){
+    touch(); var t0=Date.now();
+    if(stage!==5){stage=5;renderStages();renderText()}
+    $('boundary').classList.remove('on'); var tr=$('trace'); tr.className='trace'; tr.innerHTML='';
+    var r=$('resp'); r.innerHTML='<div class="lab">Searching the record</div><div class="empty">&hellip;</div>';
+    var scan=$('scan'); if(!reduce){scan.classList.remove('go'); void scan.offsetWidth; scan.classList.add('go')}
+    var a;
+    try{
+      var res=await fetch('/api/ask-record',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question})});
+      if(!res.ok) throw new Error(String(res.status)); a=await res.json();
+    }catch(e){
+      r.innerHTML='<div class="lab">Unavailable</div><div class="empty">The record cannot be reached right now. Nothing has been answered from memory.</div>'; return;
+    }
+    // Beat 1 lasts as long as the search really took, with a short minimum; silence keeps the full cadence.
+    var floor=a.silence?1200:500; await wait(Math.max(0,floor-(Date.now()-t0)));
+    if(a.silence){
+      r.querySelector('.lab').textContent='Boundary reached'; $('boundary').classList.add('on'); await wait(800);
+      r.innerHTML='<div class="lab">Held silence</div><div class="plaque"><div class="ico">ARCHIVAL SILENCE</div><p>'+esc(a.silence.lines[0])+'</p><p style="color:var(--muted)">'+esc(a.silence.lines[1])+'</p></div>';
+      return;
+    }
+    renderAnswer(a);
+  }
+  function renderAnswer(a){
+    var r=$('resp'); r.innerHTML='<div class="lab">'+esc(a.verb)+' &middot; from the testimony</div><div class="ans" id="ans"></div>';
+    var ans=$('ans'), n=0, trace=[], framing=[];
+    a.parts.forEach(function(p){
+      if(p.f!==undefined){var s=document.createElement('span'); s.textContent=p.f; ans.appendChild(s); framing.push(p.f.trim()); return}
+      var id=p.q||p.note, sg=seg(id); if(!sg) return; n++;
+      var span=document.createElement('span'); span.className='quote'; span.textContent=p.q?('“'+sg.text+'”'):sg.note; ans.appendChild(span); // text comes from the local record by id, never from the reply
+      var pill=document.createElement('button'); pill.type='button'; pill.className='pill'; pill.textContent=String(n);
+      pill.setAttribute('aria-label','Show source '+n+' in the testimony');
+      pill.addEventListener('click',function(){showSource(id)}); pill.addEventListener('mouseenter',function(){flash(id)}); ans.appendChild(pill);
+      trace.push('['+n+'] '+esc(id)+' &middot; printed from the record by id &middot; '+(sg.stages.archive==='full'?'in the public archive':esc(sg.why||'not in the archive')));
+    });
+    var tr=$('trace'); tr.className='trace has';
+    tr.innerHTML='<b>Trace</b><br>'+trace.join('<br>')+'<br><b>Words the interface supplied (not testimony):</b> '+framing.filter(Boolean).map(function(x){return '&ldquo;'+esc(x)+'&rdquo;'}).join(', ')+'<br><b>Rule:</b> no matching line, no answer.';
+  }
+
+  // ---------- controls ----------
+  function setMode(m){mode=m; document.body.classList.toggle('classroom',m==='classroom'); $('m-exhibit').setAttribute('aria-pressed',String(m==='exhibit')); $('m-class').setAttribute('aria-pressed',String(m==='classroom'))}
+  function setDiff(d){diff=d; $('v-clean').setAttribute('aria-pressed',String(!d)); $('v-diff').setAttribute('aria-pressed',String(d)); renderText()}
+  function touch(){ if(mode!=='exhibit') return; clearTimeout(idle); idle=setTimeout(resetAll,90000) }
+  function resetAll(){stage=4;diff=false;renderStages();setDiff(false);$('resp').innerHTML='<div class="empty">Choose a question to begin.</div>';$('trace').className='trace';$('boundary').classList.remove('on')}
+  $('m-exhibit').addEventListener('click',function(){setMode('exhibit');touch()});
+  $('m-class').addEventListener('click',function(){setMode('classroom');clearTimeout(idle)});
+  $('v-clean').addEventListener('click',function(){setDiff(false)});
+  $('v-diff').addEventListener('click',function(){setDiff(true)});
+  $('askform').addEventListener('submit',function(e){e.preventDefault(); var v=$('askin').value.trim(); if(v) ask(v)});
+  $('build').addEventListener('click',function(){ask($('stem').value+' '+$('ent').value)});
+  document.addEventListener('pointerdown',touch);
+
+  fetch('/api/record').then(function(r){ if(!r.ok) throw new Error(String(r.status)); return r.json() }).then(function(rec){
+    REC=rec; $('recmeta').textContent=rec.title+(rec.note?' · '+rec.note:'');
+    renderStages(); renderChips(); setMode('exhibit'); renderText();
+  }).catch(function(){
+    $('recmeta').textContent='Unavailable';
+    $('text').innerHTML='<p class="unrec-msg">The record is not available right now.</p>';
+    $('stages').innerHTML=''; $('chips').innerHTML='';
+  });
+})();
+</script>
+</body>
+</html>

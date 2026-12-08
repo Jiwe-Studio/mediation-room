@@ -1,0 +1,12 @@
+{
+  "name": "mediation-room",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Mediation Room (public site, serverless functions)",
+  "scripts": {
+    "test": "node tools/run-checks.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.10.0"
+  }
+}
