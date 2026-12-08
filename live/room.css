@@ -75,6 +75,12 @@ body.classroom .meta{display:flex}
 .excerpt.hl{background:var(--accent-soft);border-left-color:var(--accent)}
 .excerpt .tag{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:4px}
 .withheld{font-family:var(--mono);font-size:.68em;letter-spacing:.02em;background:var(--gap);color:var(--muted);border:1px dashed var(--line);border-radius:3px;padding:1px 6px;white-space:nowrap}
+.redacted{display:inline-block;width:5.5em;height:.95em;background:var(--ink);border-radius:1px;vertical-align:-.1em;margin:0 2px}
+.doc{background:var(--ground);border:1px solid var(--line);border-radius:2px;padding:16px 18px;font-size:17px;line-height:1.65}
+.doc p{margin:0 0 10px}
+.doc p:last-child{margin-bottom:0}
+.doc-head{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.speaker{font-family:var(--sans);font-size:14px;font-style:italic;color:var(--muted)}
 .tnote{font-family:var(--mono);font-size:.68em;color:var(--accent)}
 .held-lines{display:flex;flex-direction:column;gap:14px;padding:8px 0}
 .held-lines span{display:block;height:0;border-top:2px dashed var(--line)}

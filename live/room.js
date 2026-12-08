@@ -74,18 +74,29 @@
   let idle = null;
   let busy = false;
   const quoted = []; // [{ id, text }] excerpts the avatar has quoted this visit
+  let translation = null; // stage 3 accounts from api/translation.js, or null if not available
 
   // ---------- text with marks ----------
   // Renders "[withheld to protect identity]" as a mark and other [notes] as
   // translator's notes, using text nodes only.
-  function appendMarked(el, text) {
+  // With redact = true (stage 3) a withheld detail is a black bar of fixed
+  // width, as on a censored document; the bar never reflects the length of
+  // what was removed.
+  function appendMarked(el, text, redact) {
     const parts = String(text).split(/(\[[^\]]{1,80}\])/g);
     parts.forEach((p) => {
       if (!p) return;
       if (p === "[withheld to protect identity]") {
         const s = document.createElement("span");
-        s.className = "withheld";
-        s.textContent = "withheld to protect identity";
+        if (redact) {
+          s.className = "redacted";
+          s.setAttribute("role", "img");
+          s.setAttribute("aria-label", "withheld to protect identity");
+          s.title = "Withheld to protect identity";
+        } else {
+          s.className = "withheld";
+          s.textContent = "withheld to protect identity";
+        }
         el.appendChild(s);
       } else if (/^\[.*\]$/.test(p)) {
         const s = document.createElement("span");
@@ -132,6 +143,32 @@
     $("boundary").classList.toggle("on", stage === 5);
     const counter = $("counter");
 
+    if (stage === 3 && translation) {
+      translation.forEach((acc, i) => {
+        const doc = document.createElement("div");
+        doc.className = "doc";
+        const head = document.createElement("div");
+        head.className = "doc-head";
+        head.textContent = `Translation · account ${i + 1}` + (acc.excerpt ? ` · the avatar can quote this as excerpt ${acc.excerpt}` : "");
+        doc.appendChild(head);
+        acc.paragraphs.forEach((para) => {
+          const p = document.createElement("p");
+          const m = /^(Interviewee|Interviewer):\s*/.exec(para);
+          if (m) {
+            const who = document.createElement("span");
+            who.className = "speaker";
+            who.textContent = m[1] + ": ";
+            p.appendChild(who);
+            para = para.slice(m[0].length);
+          }
+          appendMarked(p, para, true);
+          doc.appendChild(p);
+        });
+        box.appendChild(doc);
+      });
+      counter.textContent = `${translation.length} accounts shown, with identifying details blacked out`;
+      return;
+    }
     if (stage <= 3) {
       const lines = document.createElement("div");
       lines.className = "held-lines";
@@ -397,6 +434,24 @@
     });
   }
 
+  async function loadTranslation() {
+    try {
+      const res = await fetch("/api/translation", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.accounts) || !data.accounts.length) return;
+      translation = data.accounts;
+      const st = STAGES[2];
+      st.bar = 30;
+      st.barLabel = `${translation.length} accounts shown, redacted`;
+      st.sub = "The interviews were translated into English. Here are some of the accounts as translated documents. Names, villages, the towns the women worked in and their ages are blacked out; the translator's own notes are kept in square brackets. The full set stays with Donkosira.";
+      renderStages();
+      if (stage === 3) renderText();
+    } catch (e) {
+      // stays "held by Donkosira"
+    }
+  }
+
   function wire() {
     $("enter").addEventListener("click", () => { $("threshold").hidden = true; touch(); });
     document.querySelectorAll("[data-open]").forEach((b) =>
@@ -419,6 +474,7 @@
     document.addEventListener("pointerdown", touch);
 
     renderRules();
+    loadTranslation();
     renderStages();
     renderChips();
     renderText();
