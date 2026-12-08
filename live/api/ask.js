@@ -13,12 +13,6 @@ const { getEngine } = require("../lib/engine-source.js");
 const MAX_QUESTION_CHARS = 500;
 
 module.exports = (req, res) => {
-  // Real-testimony deployments answer only through api/mediate.js. This
-  // route serves synthetic content, so it is switched off there.
-  if (process.env.SITE_MODE === "real") {
-    res.status(404).json({ error: "not available" });
-    return;
-  }
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method !== "POST") {

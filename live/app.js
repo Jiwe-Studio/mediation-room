@@ -7,7 +7,7 @@
 // Kept in sync by hand with index.html's static #archive-summary-text and
 // #reflect-archive-recap fallback content — see the blank-state note near
 // those elements in index.html for why they're duplicated.
-let ARCHIVE_SUMMARY_TEXT =
+const ARCHIVE_SUMMARY_TEXT =
   "This history involves descent-based discrimination: people treated as lower-status — denied land, marriage, work, or a public voice — because of who their ancestors were, not anything they did themselves. These histories are often difficult to document because speaking openly can reopen the very stigma it describes. Silence may protect individuals, but it also makes the harm harder to understand, remember, or challenge.";
 
 // Single source of truth for the methodology note — rendered into BOTH
@@ -16,7 +16,7 @@ let ARCHIVE_SUMMARY_TEXT =
 // These used to be two separately hand-maintained copies that had already
 // drifted to different wording and stale stage names; fixed by having
 // wireUp() set both from this one constant.
-let METHODOLOGY_TEXT = `This prototype was built by Jiwe Games for Thought with Donkosira, SOAS (Marie Rodet), and Code for Africa's AI Sandbox fellowship. Every piece of testimony in this demo is synthetic — written to test the interaction model, not drawn from a real witness. It is not a simulation of a real survivor, not a replacement for testimony or human facilitation, and not an oracle of historical truth. It exists to make visible how testimony changes as it moves through an interview, a translation and archiving process, and AI mediation — and to test refusal rules and mediation labels before any real testimony is ever involved.`;
+const METHODOLOGY_TEXT = `This prototype was built by Jiwe Games for Thought with Donkosira, SOAS (Marie Rodet), and Code for Africa's AI Sandbox fellowship. Every piece of testimony in this demo is synthetic — written to test the interaction model, not drawn from a real witness. It is not a simulation of a real survivor, not a replacement for testimony or human facilitation, and not an oracle of historical truth. It exists to make visible how testimony changes as it moves through an interview, a translation and archiving process, and AI mediation — and to test refusal rules and mediation labels before any real testimony is ever involved.`;
 
 // "Lived Experience", "The Interview", and "The Translation" have no screen
 // behind them — on purpose. Clicking them opens an explanation instead of
@@ -28,7 +28,7 @@ let METHODOLOGY_TEXT = `This prototype was built by Jiwe Games for Thought with 
 // lived experience, a private interview, or an unreviewed translation
 // directly. Both things are true; conflating them would overclaim what this
 // particular prototype is sitting on.
-let LAYER_INFO = {
+const LAYER_INFO = {
   lived: {
     title: "Lived Experience",
     body: "This is the original moment itself — before memory, before language, before anyone else touches it. This prototype can't take you here directly, and that's deliberate: some things can't be retrieved, clicked into, or reproduced. Everything you can reach in this room is already at least one step removed from this. In this synthetic demo specifically, there is no real lived experience behind this layer either — it's shown so the full real-world pipeline stays honest about what any testimony work is built on top of, not because real content sits just out of reach here.",
@@ -44,66 +44,6 @@ let LAYER_INFO = {
 };
 
 let reflectShown = false;
-
-// ---------------------------------------------------------------------------
-// Site mode: "synthetic" (default) or "real", decided by the deployment
-// (api/site.js reads SITE_MODE). In real mode every synthetic-demo sentence
-// is replaced from site-copy.js, answers come only from the real preset via
-// /api/mediate, and nothing ever falls back to the synthetic local matcher:
-// showing synthetic text in a room labelled real would mislead the visitor.
-// If the mode can't be read (static hosting, offline) the page stays fully
-// synthetic, which is honest: synthetic copy with synthetic answers.
-// ---------------------------------------------------------------------------
-let SITE_MODE = "synthetic";
-
-function isRealMode() {
-  return SITE_MODE === "real";
-}
-
-async function resolveSiteMode() {
-  try {
-    const res = await fetch("/api/site", { cache: "no-store" });
-    if (res.ok) {
-      const json = await res.json();
-      if (json && json.mode === "real" && typeof REAL_COPY !== "undefined") SITE_MODE = "real";
-    }
-  } catch (e) {
-    // stays synthetic
-  }
-}
-
-function setParagraphs(container, htmlParagraphs) {
-  // Copy comes from site-copy.js in this repository (trusted, may hold
-  // <strong>/<br>); it never contains visitor input.
-  container.innerHTML = htmlParagraphs.map((p) => `<p>${p}</p>`).join("");
-}
-
-function applyRealCopy() {
-  const c = REAL_COPY;
-  ARCHIVE_SUMMARY_TEXT = c.archiveSummary;
-  METHODOLOGY_TEXT = c.methodology;
-  LAYER_INFO = c.layers;
-  document.title = "The Mediation Room";
-
-  $("#screen-0 .hook-line").textContent = c.hookLine;
-  $("#screen-0 .hook-subline").textContent = c.hookSubline;
-  const box = $("#screen-0 .disclaimer-box");
-  const keep = $all("button, .methodology-note-inline", box);
-  setParagraphs(box, c.disclaimer);
-  keep.forEach((el) => box.appendChild(el));
-
-  $("#archive-summary-text").textContent = c.archiveSummary;
-  $("#screen-1 .prompt-line").innerHTML = c.archivePrompt;
-  $("#screen-2 .chat-header .subtitle").textContent = c.chatSubtitle;
-  $("#rules-modal .subtitle").textContent = c.rulesIntro;
-
-  $("#screen-3 .wrap > .subtitle").textContent = c.reflection.recapIntro;
-  $all("#screen-3 .reflection-block label").forEach((lbl, i) => {
-    if (c.reflection.questions[i]) lbl.textContent = c.reflection.questions[i];
-  });
-  const notes = $all("#screen-3 .wrap > .subtitle");
-  if (notes.length > 1) notes[notes.length - 1].textContent = c.reflection.footnote;
-}
 
 function $(sel, root = document) {
   return root.querySelector(sel);
@@ -138,7 +78,7 @@ function toggleMethodologyModal() {
 function renderRulesList() {
   const list = $("#rules-list");
   if (!list || list.childElementCount > 0) return; // render once
-  const rules = isRealMode() ? REAL_RULES : typeof HARD_RULES !== "undefined" ? HARD_RULES : [];
+  const rules = typeof HARD_RULES !== "undefined" ? HARD_RULES : [];
   rules.forEach((r) => {
     const li = document.createElement("li");
     const strong = document.createElement("strong");
@@ -175,8 +115,7 @@ function closeLayerInfo() {
 function goToChatRoom() {
   showScreen(2);
   if (!$("#chat-log").dataset.introShown) {
-    if (isRealMode()) addBotIntroText(REAL_COPY.intro);
-    else addBotVoiceIntro();
+    addBotVoiceIntro();
     $("#chat-log").dataset.introShown = "1";
   }
 }
@@ -188,7 +127,6 @@ function goToChatRoom() {
 // preset. Self-contained: doesn't touch chat-rendering code, safe to pull
 // back out entirely by reverting this block plus the screen-avatar markup.
 function useAvatarTestMode() {
-  if (isRealMode()) return false; // the avatar step describes a synthetic persona
   return new URLSearchParams(window.location.search).has("avatar");
 }
 
@@ -296,32 +234,6 @@ function addBotVoiceIntro() {
   bubble.appendChild(p);
   labelChip(VOICE_INTRO.label, bubble);
   addMediationToggle(bubble, VOICE_INTRO.polished, VOICE_INTRO.rough);
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
-}
-
-// Real mode's opening line: plain text with a process label. There is no
-// synthetic "voice" and no rough/polished comparison in real mode.
-function addBotIntroText(text) {
-  const log = $("#chat-log");
-  const div = document.createElement("div");
-  div.className = "msg bot";
-  div.innerHTML = `<div class="role">The Mediation Room</div><div class="bubble"></div>`;
-  const bubble = $(".bubble", div);
-  const p = document.createElement("div");
-  p.textContent = text;
-  bubble.appendChild(p);
-  labelChip(LABELS.PROCESS, bubble);
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
-}
-
-function addUnavailableMessage() {
-  const log = $("#chat-log");
-  const div = document.createElement("div");
-  div.className = "msg bot unknown";
-  div.innerHTML = `<div class="role">The Mediation Room</div><div class="bubble"></div>`;
-  $(".bubble", div).textContent = REAL_COPY.unavailable;
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
@@ -450,7 +362,6 @@ function addBotResponse(result) {
 // see the toggle and always get the local matcher — per the README's
 // private-test-first rollout plan, neither preset is a default yet.
 function usePresetTestMode() {
-  if (isRealMode()) return false; // real mode has exactly one answer path
   return new URLSearchParams(window.location.search).has("preset");
 }
 
@@ -575,24 +486,6 @@ function adaptPresetResult(json) {
 async function askQuestion(text) {
   addUserMessage(text);
 
-  if (isRealMode()) {
-    // One path only, and it fails closed: never the synthetic local matcher.
-    try {
-      const res = await fetch("/api/mediate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text }),
-      });
-      if (!res.ok) throw new Error(`proxy responded ${res.status}`);
-      addBotResponse(adaptPresetResult(await res.json()));
-    } catch (e) {
-      console.error("real-mode answer failed:", e.message);
-      addUnavailableMessage();
-    }
-    maybeShowReflectPrompt();
-    return;
-  }
-
   const version = usePresetTestMode() ? getActiveVersion() : "local";
 
   if (version === "server") {
@@ -655,12 +548,11 @@ function maybeShowReflectPrompt() {
 function renderStarterQuestions() {
   const row = $("#starter-chip-row");
   row.innerHTML = "";
-  const questions = isRealMode() ? REAL_COPY.starterQuestions : QA_BANK.map((e) => e.question);
-  questions.forEach((q) => {
+  QA_BANK.forEach((e) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = q;
-    b.addEventListener("click", () => askQuestion(q));
+    b.textContent = e.question;
+    b.addEventListener("click", () => askQuestion(e.question));
     row.appendChild(b);
   });
 }
@@ -669,11 +561,7 @@ function populateReflectionRecap() {
   $("#reflect-archive-recap").textContent = ARCHIVE_SUMMARY_TEXT;
 }
 
-async function wireUp() {
-  await resolveSiteMode();
-  if (isRealMode()) applyRealCopy();
-  document.documentElement.classList.remove("mode-pending");
-
+function wireUp() {
   $("#enter-btn").addEventListener("click", () => showScreen(1));
   $("#methodology-toggle-0").addEventListener("click", toggleInlineMethodologyNote);
   $all(".open-methodology").forEach((b) => b.addEventListener("click", toggleMethodologyModal));
