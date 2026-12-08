@@ -98,5 +98,15 @@
     "summary": "A separate entry at /one-page/ built around the lossy pipeline: a five-stage scrubber (lived experience, interview, translation, public archive, AI mediation) shows how many sentences each stage carries, a clean/diff toggle shows what the archive dropped and why, and a side panel answers questions only with linked quotes from the record. When the record stops, it shows a held-silence plaque instead of an answer. Exhibit and classroom modes. Runs on a new record format (schema 2) with an invented sample record; the current site at the root is unchanged.",
     "llmConfig": "No model. Answers come from lib/record-engine.js, an extractive engine: each answer is a list of fixed framing templates and segment ids, and the browser prints the record's own text for each id. Not connected to preset A or preset B.",
     "ui": "One page, no disclaimer banners. Numbered pills link each quote to its line in the testimony; classroom mode adds a trace of which words are quotes and which the interface supplied. Silence runs three beats: searching, boundary reached, plaque."
+  },
+  {
+    "id": "avatar-room-main-page",
+    "tag": "version-2026-12-08-avatar-room",
+    "commit": "pending",
+    "date": "2026-12-08",
+    "title": "Avatar room as the main page (real testimony via private preset)",
+    "summary": "The root page is now the avatar room: visitors speak to an avatar that answers only from anonymised, approved testimony held in a private OpenRouter preset. No testimony is in this repository. The earlier synthetic prototype moves to /synthetic.html; the one-page attrition viewer stays at /one-page/ on its synthetic sample.",
+    "llmConfig": "api/avatar.js calls @preset/mediation-room-voice-3 (override with AVATAR_PRESET_NAME). It fails closed: unreachable, timeout, refusal or malformed output gives 'unavailable', and model output that fails the checks is never echoed. New in this version: a quote must carry a real excerpt id (T01-T15 by default, override with AVATAR_EXCERPT_IDS), cites to unknown ids are dropped, and a claimed 'from the testimony' answer with an unknown id is refused; 10 requests a minute per address (per instance) before any OpenRouter call. Zero-data-retention is set on the preset/account, not in the request, and is unverified.",
+    "ui": "The avatar page, with the five-stage strip, quoted excerpts collected as the avatar cites them, a held-silence plaque when the record does not cover a question, and a plain 'not able to answer right now' state when the service is unavailable or rate limited."
   }
 ]

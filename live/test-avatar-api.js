@@ -17,5 +17,16 @@ function res(){return{c:0,b:null,h:{},status(c){this.c=c;return this},json(b){th
   global.fetch=async()=>({ok:true,json:async()=>({choices:[{message:{content:"Here is some made up story"}}]})}); r=res(); await api({method:"POST",body:{question:"hi"}},r); t("prose -> unavailable, not echoed",r.c===503&&!JSON.stringify(r.b).includes("story"));
   let sent; global.fetch=async(u,o)=>{sent=JSON.parse(o.body);return{ok:true,json:async()=>({choices:[{message:{content:'{"type":"match","id":"T08","source":"excerpt","label":"testimony","answer":"A"}'}}]})}}; r=res(); await api({method:"POST",body:{question:"hi"}},r); t("preset voice-3",sent.model==="@preset/mediation-room-voice-3"&&r.c===200&&r.b.id==="T08");
   r=res(); await api({method:"POST",body:{question:"x".repeat(501)}},r); t("too long",r.c===400);
+  // cite check
+  t("excerpt id must exist", checkAnswer({type:"match",id:"T99",source:"excerpt",label:"testimony",answer:"x"})===null);
+  t("label testimony with unknown id refused", checkAnswer({type:"match",id:"q3",source:"qa",label:"testimony",answer:"x"})===null);
+  t("non-excerpt answer keeps its own id", checkAnswer({type:"match",id:"q3",source:"qa",label:"pattern",answer:"x",cites:["T03","T99","T16"]}).cites.join()==="T03");
+  t("override list honoured", checkAnswer({type:"match",id:"E1",source:"excerpt",label:"testimony",answer:"x"}, new Set(["E1"])).id==="E1");
+  t("env list parsed", api.validExcerptIds({AVATAR_EXCERPT_IDS:"A, B"}).has("B") && !api.validExcerptIds({}).has("T16") && api.validExcerptIds({}).has("T15"));
+  // rate limit: 10 per minute per address, then 429 with Retry-After, before any OpenRouter call
+  let called=0; global.fetch=async()=>{called++;return{ok:true,json:async()=>({choices:[{message:{content:'{"type":"unknown"}'}}]})}};
+  let last; for(let i=0;i<12;i++){ last=res(); await api({method:"POST",body:{question:"hi"},headers:{"x-forwarded-for":"9.9.9.9"}},last); }
+  t("rate limited after 10", last.c===429 && last.h["Retry-After"] && called<=10);
+  r=res(); await api({method:"POST",body:{question:"hi"},headers:{"x-forwarded-for":"8.8.8.8"}},r); t("other address unaffected", r.c===200);
   console.log(`${ok} passed, ${bad} failed`);
 })();
